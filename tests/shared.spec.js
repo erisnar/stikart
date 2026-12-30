@@ -108,14 +108,122 @@ test('deep link ?exploring=<slug> opens an exploring route', async ({ page }) =>
     await expect(chart(page)).toBeVisible({ timeout: 15000 });
     await expect(page.locator('.route-description')).toContainText('Godlia T-banestasjon');
 
-    const routeDescriptionAfterPace = await page.evaluate(() => {
-        const pace = document.querySelector('.pace-section, .pace-section-toggle');
+    // Core content first, the collapsed advanced section last
+    const advancedIsLast = await page.evaluate(() => {
+        const advanced = document.querySelector('.advanced-section');
         const routeDescription = document.querySelector('.route-description');
         return Boolean(
-            pace &&
+            advanced &&
             routeDescription &&
-            (pace.compareDocumentPosition(routeDescription) & Node.DOCUMENT_POSITION_FOLLOWING)
+            (routeDescription.compareDocumentPosition(advanced) & Node.DOCUMENT_POSITION_FOLLOWING)
         );
     });
-    expect(routeDescriptionAfterPace).toBe(true);
+    expect(advancedIsLast).toBe(true);
+});
+
+test('Kartverket is the default base map', async ({ page }) => {
+    await page.goto('/index.html');
+    expect(await page.evaluate(() => map.hasLayer(kartverketLayer) && !map.hasLayer(osmLayer))).toBe(true);
+    await expect(page.locator('input[name="base-layer"][value="kartverket"]')).toBeChecked();
+});
+
+test('race dates: multi-day range, past dates flagged and sorted last', async ({ page }) => {
+    await page.goto('/index.html');
+    const r = await page.evaluate(() => {
+        const past = getVisibleRaces().map(isPastRace);
+        return {
+            range: formatRaceDate({ date: '2090-07-01', endDate: '2090-07-10' }),
+            single: formatRaceDate({ date: '2090-07-01' }),
+            past: formatRaceDate({ date: '2020-07-01' }),
+            pastSortedLast: past.lastIndexOf(false) < past.indexOf(true) || !past.includes(true),
+        };
+    });
+    expect(r).toEqual({
+        range: '1. Juli 2090 – 10. Juli 2090',
+        single: '1. Juli 2090',
+        past: 'Ny dato ikke klar (sist 1. Juli 2020)',
+        pastSortedLast: true,
+    });
+});
+
+test('small map files give the same distance, climb and checkpoints as the full GPX', async ({ page }) => {
+    await page.goto('/index.html');
+    const diffs = await page.evaluate(async () => {
+        // One dense recording, one with waypoints, one <rtept> route file
+        const files = ['mmc-70k', 'krsultra-60', 'ecotrail-bergen-65k']
+            .map(id => raceRoutes.find(r => r.id === id).files[0]);
+        return Promise.all(files.map(async f => {
+            const small = await fetchRoute(f);
+            const full = parseGPXToGeoJSON(await (await fetch(f)).text());
+            const [a, b] = [small, full].map(g => g.features[0].properties);
+            return {
+                km: Math.abs(a.distance - b.distance) < 0.1,
+                climb: Math.abs(a.elevationGain - b.elevationGain) <= b.elevationGain * 0.01,
+                waypoints: JSON.stringify(small.waypoints) === JSON.stringify(full.waypoints),
+            };
+        }));
+    });
+    expect(diffs).toEqual(Array(3).fill({ km: true, climb: true, waypoints: true }));
+});
+
+test('page load never fetches full GPX files', async ({ page }) => {
+    const gpx = [];
+    page.on('request', r => { if (r.url().endsWith('.gpx')) gpx.push(r.url()); });
+    await page.goto('/index.html');
+    await expect.poll(() => page.evaluate(() => Object.keys(racePolylines).length === raceRoutes.length), { timeout: 20000 }).toBe(true);
+    expect(gpx).toEqual([]);
+});
+
+test('lap races add up distance, climb and profile over all laps', async ({ page }) => {
+    await page.goto('/index.html');
+    const r = await page.evaluate(async () => {
+        const race = raceRoutes.find(r => r.id === 'lommedalen-rundt');
+        await loadRace(race);
+        const lap = (await fetchRoute(race.files[0])).features[0].properties;
+        const profile = raceElevationData[race.name];
+        const route = buildRoutePoints(race.name);
+        return {
+            distance: race.distance, climbRatio: race.elevation / lap.elevationGain,
+            profileKm: profile.at(-1).km, routeKm: route.at(-1).cumDist,
+        };
+    });
+    expect(r.distance).toBeCloseTo(160.9, 0);
+    expect(r.climbRatio).toBeCloseTo(8.44, 1);
+    expect(Math.abs(r.profileKm - r.distance)).toBeLessThan(0.5);
+    expect(Math.abs(r.routeKm - r.distance)).toBeLessThan(0.5);
+});
+
+test('loading the same race twice draws it once', async ({ page }) => {
+    await page.goto('/index.html');
+    const tracks = await page.evaluate(async () => {
+        const race = raceRoutes.at(-1);
+        await Promise.all([loadRace(race), loadRace(race)]);
+        await loadRace(race);
+        return racePolylines[race.name].length;
+    });
+    expect(tracks).toBe(1);
+});
+
+test('every race page shows the same distance and climb as the map', async ({ page }) => {
+    await page.goto('/index.html');
+    const wrong = await page.evaluate(async () => {
+        await Promise.all(raceRoutes.map(loadRace));
+        const results = await Promise.all(raceRoutes.map(async race => {
+            const html = await (await fetch(`/lop/${race.id}/`)).text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const facts = doc.querySelector('dl').textContent;
+            const ok = facts.includes(`${fmtKm(race.distance)} km`)
+                && (!race.elevation || facts.includes(`${race.elevation} m`))
+                && (!race.url || doc.querySelector('.actions a').getAttribute('href') === race.url)
+                && raceBySlug(new URL(doc.querySelector('.actions a:last-child').href).search.split('=')[1]) === race;
+            return ok ? null : race.id;
+        }));
+        return results.filter(Boolean);
+    });
+    expect(wrong).toEqual([]);
+});
+
+test('lap races say how many laps', async ({ page }) => {
+    await page.goto('/index.html?race=lommedalen-rundt');
+    await expect(page.locator('.race-laps')).toHaveText('8,44 runder à 19,1 km', { timeout: 15000 });
 });

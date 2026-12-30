@@ -56,10 +56,10 @@ function renderElevationChart(elevPoints, color, raceName, checkpoints) {
             ${cpLines}
             <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + chartH}" stroke="#ddd" stroke-width="0.5"/>
             <line x1="${padL}" y1="${padT + chartH}" x2="${padL + chartW}" y2="${padT + chartH}" stroke="#ddd" stroke-width="0.5"/>
-            <text x="${padL - 3}" y="${padT + 8}" text-anchor="end" font-size="8" fill="#888">${Math.round(maxEle)}m</text>
-            <text x="${padL - 3}" y="${padT + chartH}" text-anchor="end" font-size="8" fill="#888">${Math.round(minEle)}m</text>
-            <text x="${padL}" y="${H - 2}" text-anchor="start" font-size="8" fill="#aaa">0</text>
-            <text x="${padL + chartW}" y="${H - 2}" text-anchor="end" font-size="8" fill="#aaa">${Math.round(totalKm)}km</text>
+            <text x="${padL - 3}" y="${padT + 8}" text-anchor="end" font-size="10" fill="#666">${Math.round(maxEle)}m</text>
+            <text x="${padL - 3}" y="${padT + chartH}" text-anchor="end" font-size="10" fill="#666">${Math.round(minEle)}m</text>
+            <text x="${padL}" y="${H - 2}" text-anchor="start" font-size="10" fill="#666">0</text>
+            <text x="${padL + chartW}" y="${H - 2}" text-anchor="end" font-size="10" fill="#666">${Math.round(totalKm)}km</text>
             <line id="elev-cursor" x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + chartH}" stroke="#333" stroke-width="1" stroke-dasharray="2,1" opacity="0" pointer-events="none"/>
             <circle id="elev-dot" cx="${padL}" cy="${padT + chartH / 2}" r="3" fill="#111" stroke="white" stroke-width="1.5" opacity="0" pointer-events="none"/>
         </svg>

@@ -165,3 +165,37 @@ async function chartPos(page, relX) {
     const box = await chart(page).boundingBox();
     return { x: box.width * relX, y: box.height / 2 };
 }
+
+test('pacing calculator is tucked away under Avansert and still works', async ({ page }) => {
+    await openRaceDeepLink(page);
+    const pacing = page.locator('.advanced-section .pace-section > summary');
+    await expect(pacing).toBeHidden();
+
+    await page.locator('.advanced-section > summary').click();
+    await pacing.click();
+    await page.locator('#pace-target-input').fill('8:00');
+    await expect(page.locator('#pace-splits-table .spl-row-finish')).toContainText('8t 00m');
+});
+
+test('track stays aligned with the map after zooming in and out', async ({ page }) => {
+    await openRaceDeepLink(page);
+    await page.mouse.move(800, 300);
+    for (const delta of [-300, -300, 300, -300, 300, 300]) {
+        await page.mouse.wheel(0, delta);
+        await page.waitForTimeout(120);
+    }
+    await expect.poll(() => page.evaluate(name => {
+        const pl = racePolylines[name][0];
+        const drawn = pl._rings[0]?.[0];
+        return !map._animatingZoom && pl._renderer._zoom === map.getZoom()
+            && (!drawn || map.latLngToLayerPoint(pl.getLatLngs()[0]).distanceTo(drawn) < 2);
+    }, TEST_RACE.name)).toBe(true);
+});
+
+test('selected route is not hidden behind the detail sidebar', async ({ page }) => {
+    await openRaceDeepLink(page);
+    await expect.poll(() => page.evaluate(name => {
+        const bounds = L.featureGroup(racePolylines[name]).getBounds();
+        return map.latLngToContainerPoint(bounds.getSouthWest()).x;
+    }, TEST_RACE.name)).toBeGreaterThan(400);
+});

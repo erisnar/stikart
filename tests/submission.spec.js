@@ -1,4 +1,6 @@
 const { test, expect, TEST_RACE, openRaceDeepLink } = require('./fixtures');
+const fs = require('fs');
+const path = require('path');
 
 // Cross-origin fetch triggers a CORS preflight (OPTIONS) before the POST.
 // We must handle both so the browser doesn't block the actual request.
@@ -80,4 +82,71 @@ test('worker error is shown to user', async ({ page }) => {
     await expect(page.locator('#submit-race-error')).toBeVisible();
     await expect(page.locator('#submit-race-error')).toContainText('GitHub API 422');
     await expect(page.locator('#submit-race-success')).not.toBeVisible();
+});
+
+// Runs the real worker.js against a fake GitHub API and returns the js/races.js it commits.
+async function runWorker(payload) {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'worker.js'), 'utf8');
+    const races = fs.readFileSync(path.join(__dirname, '..', 'js/races.js'), 'utf8');
+    let committed;
+    const fakeFetch = async (url, options = {}) => {
+        let body = {};
+        if (url.includes('/git/ref/')) body = { object: { sha: 'x' } };
+        else if (url.endsWith('/pulls')) body = { number: 1, html_url: 'u' };
+        else if (url.includes('/contents/js/races.js')) {
+            if (options.method === 'PUT') committed = Buffer.from(JSON.parse(options.body).content, 'base64').toString('utf8');
+            else body = { sha: 'x', content: Buffer.from(races).toString('base64') };
+        }
+        return new Response(JSON.stringify(body));
+    };
+    const worker = new Function('fetch', src.replace('export default', 'return'))(fakeFetch);
+    const res = await worker.fetch(new Request('https://worker/', {
+        method: 'POST', headers: { Origin: 'https://stikart.no' }, body: JSON.stringify(payload),
+    }), { GITHUB_TOKEN: 't' });
+    expect(await res.json()).toEqual({ prNumber: 1, prUrl: 'u' });
+    const parse = text => new Function(text + ';return raceRoutes')();
+    return { before: parse(races), after: parse(committed) };
+}
+
+const editPayload = (race, changes) => ({
+    name: race.name, url: race.url || '', date: race.date, description: race.description || '', category: race.category,
+    originalId: race.id, originalName: race.name, originalFiles: race.files, originalColor: race.color, ...changes,
+});
+
+test('worker keeps every field of an edited race that the form does not touch', async () => {
+    const { before } = await runWorker(editPayload(loadRacesFile().find(r => r.id === 'obt-oslo-bergen-trail'), {}));
+    for (const race of before) {
+        const { after } = await runWorker(editPayload(race, { description: 'Ny tekst' }));
+        expect(after.length).toBe(before.length);
+        expect(after[0]).toEqual({ ...race, description: 'Ny tekst' });
+    }
+});
+
+test('worker drops route facts when a new GPX is uploaded, and writes laps for lap races', async () => {
+    const race = loadRacesFile().find(r => r.id === 'hodelyktlopet');
+    const edited = await runWorker(editPayload(race, { gpxContent: '<gpx/>', gpxFilename: 'ny.gpx' }));
+    expect(edited.after[0].gpxYear).toBeUndefined();
+    expect(edited.after[0].files).toEqual(['race-calendar/hodelyktloepet/ny.gpx']);
+
+    const added = await runWorker({
+        name: 'Test', date: '2027-01-01', gpxContent: '<gpx/>', gpxFilename: 'r.gpx', loopDistances: [{ km: 50, laps: 6.25 }],
+    });
+    expect(added.after[0]).toMatchObject({ id: 'test', laps: 6.25, category: '50k' });
+    expect(added.after[0].manualDistance).toBeUndefined();
+});
+
+function loadRacesFile() {
+    return new Function(fs.readFileSync(path.join(__dirname, '..', 'js/races.js'), 'utf8') + ';return raceRoutes')();
+}
+
+test('worker rejects values that could inject HTML', async () => {
+    const src = fs.readFileSync(path.join(__dirname, '..', 'worker.js'), 'utf8');
+    const worker = new Function('fetch', src.replace('export default', 'return'))(() => { throw new Error('must not reach GitHub'); });
+    const ok = { name: 'Test', gpxContent: '<gpx/>', gpxFilename: 'a.gpx', category: '50k', date: '2027-01-01' };
+    for (const bad of [{ name: '<img src=x onerror=alert(1)>' }, { url: 'javascript:alert(1)' }, { originalColor: '"><script>' }]) {
+        const res = await worker.fetch(new Request('https://worker/', {
+            method: 'POST', headers: { Origin: 'https://stikart.no' }, body: JSON.stringify({ ...ok, ...bad }),
+        }), { GITHUB_TOKEN: 't' });
+        expect(res.status).toBe(400);
+    }
 });

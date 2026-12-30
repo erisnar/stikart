@@ -2,16 +2,22 @@ let isPanelExpanded = false;
 let selectedRaceName = null;
 let isMobile = window.innerWidth <= 768;
 
-function welcomeLoadAll() {
+const WELCOME_KEY = 'stikart-hide-welcome';
+
+// localStorage throws when the browser blocks site data
+function welcomeDismissed() {
+    try { return localStorage.getItem(WELCOME_KEY) === '1'; } catch { return false; }
+}
+
+function closeWelcome() {
     document.getElementById('mobile-welcome').classList.add('hidden');
-    document.getElementById('month-filter-btn').classList.add('visible');
-    document.getElementById('category-filter-btn').classList.add('visible');
-    document.getElementById('route-type-filter-btn').classList.add('visible');
-    loadRaces();
+    if (document.getElementById('welcome-dismiss').checked) {
+        try { localStorage.setItem(WELCOME_KEY, '1'); } catch { /* shown again next visit */ }
+    }
 }
 
 function welcomePickFromList() {
-    document.getElementById('mobile-welcome').classList.add('hidden');
+    closeWelcome();
     isPanelExpanded = true;
     document.getElementById('race-panel').classList.add('expanded');
 }
@@ -40,7 +46,7 @@ function initRacePanel() {
         renderRaceList();
     }, 250));
 
-    if (isTouchDevice && !priorityRace) {
+    if (isTouchDevice && !priorityRace && !welcomeDismissed()) {
         document.getElementById('mobile-welcome').classList.remove('hidden');
     }
 
@@ -61,7 +67,7 @@ function getVisibleRaces() {
         const matchesRouteType = currentRouteTypeFilter === null || getRouteType(race) === currentRouteTypeFilter;
         const matchesSearch = !currentSearchFilter || race.name.toLowerCase().includes(currentSearchFilter);
         return matchesMonth && matchesCategory && matchesRouteType && matchesSearch;
-    }).sort((a, b) => new Date(a.date) - new Date(b.date));
+    }).sort((a, b) => isPastRace(a) - isPastRace(b) || new Date(a.date) - new Date(b.date));
 }
 
 function renderRaceList() {
@@ -77,7 +83,7 @@ function renderRaceList() {
             <span class="race-color-indicator" style="background-color: ${race.color}"></span>
             <div class="race-item-info">
                 <div class="race-item-name">${race.name}</div>
-                <div class="race-item-meta">${formatDate(race.date)}</div>
+                <div class="race-item-meta">${formatRaceDate(race)}</div>
             </div>
         </div>
     `).join('');
@@ -142,7 +148,7 @@ function panToRace(raceName) {
     map.fitBounds(bounds, {
         ...(isMobile
             ? { paddingTopLeft: [50, 50], paddingBottomRight: [50, 180] }
-            : { padding: [100, 100] }),
+            : { paddingTopLeft: [460, 100], paddingBottomRight: [80, 100] }),
         maxZoom: 13
     });
 }
@@ -204,10 +210,10 @@ function showRaceDetailOverlay(race, loading = false) {
             ${race.description ? `<p class="race-description">${escapeHtml(race.description)}</p>` : ''}
             <div class="race-popup-details">
                 <div class="race-details">
-                    <div class="race-details-date-row"><span><strong>Dato:</strong> ${formatDate(race.date)}</span><div class="race-popup-icon-btns"><button class="popup-color-btn" onclick="changeRaceColor('${race.name}')" title="Endre farge"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="0.5" fill="currentColor"/><circle cx="17.5" cy="10.5" r="0.5" fill="currentColor"/><circle cx="8.5" cy="7.5" r="0.5" fill="currentColor"/><circle cx="6.5" cy="12.5" r="0.5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg></button><button class="race-edit-btn" onclick="openEditRaceForm('${race.name.replace(/'/g, "\\'")}')" title="Foreslå endring"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button></div></div>
-                    <div><strong>Distanse:</strong> ${race.distance ? race.distance.toFixed(1) + ' km' : 'N/A'}</div>
+                    <div class="race-details-date-row"><span><strong>Dato:</strong> ${formatRaceDate(race)}</span><div class="race-popup-icon-btns"><button class="race-edit-btn" onclick="openEditRaceForm('${race.name.replace(/'/g, "\\'")}')" title="Foreslå endring"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button></div></div>
+                    <div><strong>Distanse:</strong> ${race.distance ? fmtKm(race.distance) + ' km' : 'N/A'}${race.laps ? `<br><span class="race-laps">${formatLaps(race.laps, race.lapKm)}</span>` : ''}</div>
                     <div><strong>Høydemeter:</strong> ${race.elevation ? race.elevation + ' m' : 'N/A'}</div>
-                    ${race.gpxYear ? `<div><strong>Løypeår:</strong> ${race.gpxYear}${race.gpxYear < 2026 ? ' ⚠️' : ''}</div>` : ''}
+                    ${race.gpxYear ? `<div><strong>Løypeår:</strong> ${race.gpxYear}${race.gpxYear < new Date(race.date).getFullYear() ? ' ⚠️' : ''}</div>` : ''}
                     <div><strong>GPX:</strong> ${downloadLinks}${race.gpxUpdated ? ` <em class="gpx-date">${formatDate(race.gpxUpdated)}</em>` : ''}</div>
                 </div>
                 <div class="race-actions">
@@ -219,9 +225,13 @@ function showRaceDetailOverlay(race, loading = false) {
                     </button>
                 </div>
             </div>
-            ${renderElevationChart(raceElevationData[race.name], race.color, race.name, race.checkpoints)}
-            ${renderPacePlanner(race)}
+            ${renderElevationChart(raceElevationData[race.name], race.color, race.name, race.autoCheckpoints ? [] : race.checkpoints)}
             ${renderRouteDescription(race)}
+            <details class="pace-section advanced-section">
+                <summary class="pace-section-toggle">Avansert <span class="pace-section-chevron">›</span></summary>
+                ${renderPacePlanner(race)}
+                <button class="pace-section-toggle" onclick="changeRaceColor('${race.name.replace(/'/g, "\\'")}')">Endre farge på løypa</button>
+            </details>
         </div>
     `;
 
@@ -259,7 +269,7 @@ function closeRaceDetail() {
 
 function shareRace(raceName) {
     const race = raceRoutes.find(r => r.name === raceName);
-    const url = window.location.origin + window.location.pathname + (race ? routeQuery(race) : '?race=' + slugify(raceName));
+    const url = `${window.location.origin}/lop/${race.id}/`; // static page: has its own link preview
     const isTouch = navigator.maxTouchPoints > 0;
     if (isTouch && navigator.share) {
         navigator.share({ title: raceName, url });
@@ -293,7 +303,6 @@ function changeRaceColor(raceName) {
     if (racePolylines[raceName]) {
         racePolylines[raceName].forEach(pl => pl.setStyle({ color: race.color }));
     }
-    (raceDecorators[raceName] || []).forEach(dec => dec.setPatterns(makeArrowPattern(race.color, 0)));
 
     const raceItem = document.querySelector(`.race-item[data-race="${raceName}"]`);
     if (raceItem) {

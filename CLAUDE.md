@@ -31,8 +31,7 @@ npx playwright test --project=mobile             # mobile only
 
 - Vanilla JS, HTML, CSS — no build step, no framework, no npm
 - [Leaflet.js](https://leafletjs.com/) 1.9.4 for the map
-- [leaflet-polylinedecorator](https://github.com/bbecquet/Leaflet.PolylineDecorator) for route arrows
-- Kartverket (Norgeskart) and OpenStreetMap as base layers
+- Kartverket (Norgeskart, default) and OpenStreetMap as base layers
 - GoatCounter for privacy-friendly analytics
 
 ## File structure
@@ -56,7 +55,12 @@ npx playwright test --project=mobile             # mobile only
 | `server.py` | Local dev server |
 | `worker.js` | Cloudflare Worker — handles race submission/edit PRs server-side (holds GitHub PAT) |
 | `wrangler.toml` | Cloudflare Worker config |
-| `race-calendar/` | GPX files, one folder per race |
+| `race-calendar/` | GPX files, one folder per race. Full organiser versions, used for the download link |
+| `map-data/` | Generated: small JSON version of each GPX, used to draw the map. Do not edit |
+| `build-map-data.py` | Builds `map-data/`. Run after adding or replacing a GPX file |
+| `lop/`, `sitemap.xml` | Generated: one static page per race at `/lop/<id>/` for search engines and link previews, plus an A–Å index. Do not edit |
+| `build-race-pages.js` | Builds `lop/` and `sitemap.xml` using the app's own scripts. `--images` renders missing map images. Styles are in `lop.css` |
+| `.github/workflows/tests.yml` | CI: checks that `map-data/` and `lop/` are up to date and runs the Playwright tests |
 | `.github/workflows/validate-race.yml` | CI: validates GPX and auto-merges valid race PRs |
 
 Scripts load in order: `config → races → utils → map → filters → elevation → cursor → pace-planner → race-panel → submission → main`. Each file can reference globals from earlier files; forward references (e.g. `selectRace` called from `loadRace`) work because they're only resolved at call time, not definition time.
@@ -75,18 +79,20 @@ Each entry in the `raceRoutes` array in `js/races.js`:
     useCalculatedStats: true,   // must be true to build elevation profile and auto-splits
     gpxUpdated: '2026-05-18',   // date GPX was last committed — update when file changes
     category: '50k',
-    date: '2026-08-15'          // next race date, YYYY-MM-DD
+    date: '2026-08-15'          // day this distance starts, YYYY-MM-DD (not the first day of the festival)
 }
 ```
 
 Optional fields:
 
 ```javascript
-manualDistance: 100,    // km — overrides GPX-calculated distance (required for loop races)
+endDate: '2027-07-10',  // exception: only for races that themselves run over several days (e.g. Oslo-Bergen Trail)
+laps: 5,                // lap races: the GPX holds one lap, distance and climb are multiplied (may be a fraction, e.g. 8.44)
+manualDistance: 100,    // km — overrides GPX-calculated distance
 gpxYear: 2025,          // shown as a warning label if GPX is from a prior year
 description: 'Text',    // shown in the race detail popup; set via submission form
 routeType: 'exploring', // 'race' or 'exploring' — defaults to 'race' when omitted
-routeDescription: 'Text', // optional route note shown below Pacing-kalkulator
+routeDescription: 'Text', // optional route note shown above the Avansert section
 routeLinks: [             // optional links for credits, blog posts, Strava, etc.
   { label: 'Blogginnlegg', url: 'https://example.com/route' }
 ],
@@ -98,7 +104,9 @@ routeLinks: [             // optional links for credits, blog posts, Strava, etc
 
 Races using auto-splits show a small italic note above the pace planner (`race.autoCheckpoints === true`).
 
-Checkpoints power: elevation profile marker lines, pace planner split table, and map dot markers when a race is active.
+Checkpoints power: elevation profile marker lines, pace planner split table, and map dot markers when a race is active. Auto-generated splits only appear in the pace planner, since they are not real aid stations.
+
+Races whose date has passed are listed last with "Ny dato ikke klar".
 
 ## Distance categories
 
@@ -119,25 +127,25 @@ Checkpoints power: elevation profile marker lines, pace planner split table, and
 - Add `<wpt>` elements for aid stations — they become pace planner checkpoint splits automatically
 - Multi-segment races: list GPX files in order under `files`
 - Prefer official organizer GPX over Strava exports (Strava recordings can have 40K+ points)
-- After replacing a GPX file, update `gpxUpdated` in the race entry to today's date
+- After any change to `js/races.js` or a GPX file, run `npm run build` (rebuilds `map-data/` and `lop/`). For a new GPX, also set `gpxUpdated` in the race entry to today's date
 
-**Parser behavior (`gpx-parser.js`):** supports both `<trkpt>` (track) and `<rtept>` (route) formats — falls back to `<rtept>` if no track points found. Dense recordings are automatically downsampled to ≤ 3000 points for rendering performance; the full file is still downloaded by the browser.
+**Parser behavior (`gpx-parser.js`):** supports both `<trkpt>` (track) and `<rtept>` (route) formats — falls back to `<rtept>` if no track points found. Dense recordings are automatically downsampled to ≤ 3000 points for rendering performance; `build-map-data.py` applies the same rule, so the browser only downloads the small `map-data/` file (about 1.5 MB gzipped for all races, versus 105 MB of GPX). If that file is missing, `loadRace` falls back to the full GPX.
 
 ## Loop races
 
-For races where the GPX contains only one loop, set `manualDistance` to the full race distance. This overrides the GPX-calculated distance for display and category detection. Multiple distances of the same loop (e.g. 50K and 100K) each need a separate entry pointing to the same GPX file. The submission form handles this automatically with a multi-distance list when GPX distance < 10 km, pre-filled with the parsed GPX distance on the assumption of a single loop.
+For races where the GPX contains only one loop, set `laps`. The detail card then shows "8,44 runder à 19,1 km". Distance, climb, elevation profile and pace planner then cover all laps. Multiple distances of the same loop (e.g. 50K and 100K) each need a separate entry pointing to the same GPX file. The submission form handles this automatically with a multi-distance list when GPX distance < 10 km, pre-filled with the parsed GPX distance on the assumption of a single loop.
 
 ## Mobile UI notes
 
 - Race detail overlay starts **minimized** on mobile (shows title + elevation chart only)
 - `.race-description` and `.race-popup-details` are both hidden in the minimized state — keep this in mind when adding new content to the race detail: add a corresponding `minimized` hide rule in CSS if needed
 - Elevation chart touch interaction (`enableChartTouch`) requires `useCalculatedStats: true` and elevation data — it attaches `touch-action: none` to the SVG so touch doesn't scroll the card
-- Pace planner on mobile opens a full-screen overlay (`pace-overlay`); on desktop it is an inline `<details>` section, collapsed by default
+- Pace planner on mobile opens a full-screen overlay (`pace-overlay`); on desktop it is an inline `<details>` section. Both sit inside the collapsed "Avansert" section at the bottom of the race detail
 
 ## Key features (for context when editing)
 
 - **Elevation profile** — drawn from GPX `<ele>` data; interactive cursor synced to map; `raceChartMeta[raceName]` holds viewport metadata used by the touch/mouse handlers
-- **Pace planner** — checkpoint splits based on estimated finish time + fatigue model (`gradeFactor`, `fatiguedArrival` ~line 950); collapsed by default behind a chevron toggle (`pace-section-toggle`)
+- **Pace planner** — checkpoint splits based on estimated finish time + fatigue model (`gradeFactor`, `fatiguedArrival` ~line 950); inside the collapsed "Avansert" section (`.advanced-section`)
 - **Distance dot** — hover/click on map to show nearest km along active route (desktop only)
 - **Race panel** — slide-up list on mobile; sidebar on desktop; search + filter by month/category
 - **Color regeneration** — Fisher-Yates shuffle over `darkColorPool`; unique colors per race
@@ -155,7 +163,7 @@ Users submit new races and propose edits via "Mangler det et løp?" in the info 
 4. Worker: creates branch → uploads GPX → inserts entry/entries into `raceRoutes` → opens PR
 5. GitHub Actions validates and auto-merges
 
-**Edit flow:** "Foreslå endring" button in every race detail popup. Pre-fills the form. Worker locates the entry by `id` field (falls back to name search for legacy entries without `id`), removes it, and inserts the updated entry at the top of `raceRoutes` in `js/races.js`.
+**Edit flow:** "Foreslå endring" button in every race detail popup. Pre-fills the form. Worker locates the entry by `id` field (falls back to name search for legacy entries without `id`), removes it, keeps the fields the form does not know about, and inserts the updated entry at the top of `raceRoutes` in `js/races.js`.
 
 **Honeypot:** hidden `#race-hp` input — if non-empty on submit, request is silently dropped.
 
@@ -170,7 +178,8 @@ Users submit new races and propose edits via "Mangler det et løp?" in the info 
 
 **`validate-race.yml`** — triggers on `add-race/*` and `edit-race/*` PR branches:
 - Validates GPX has `<trkpt>` track points and total distance ≥ 10 km
-- Loop race exception: if GPX < 10 km, checks `manualDistance` in the `js/races.js` diff instead
+- Loop race exception: if GPX < 10 km, checks `laps` (or `manualDistance`) in the `js/races.js` diff instead
+- Builds `map-data/` and the race page (`lop/`) and commits them to the PR branch
 - Comments result on the PR; squash-merges and deletes branch on pass
 
 ## Updating `gpxUpdated` for all races

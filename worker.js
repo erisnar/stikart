@@ -101,21 +101,32 @@ function findEntryBounds(appJs, originalId, originalName) {
     return { start: lineStart, end: blockEnd };
 }
 
-function buildRaceEntry(raceData) {
-    const fields = [
-        `        id: ${JSON.stringify(raceData.id)}`,
-        `        name: ${JSON.stringify(raceData.name)}`,
-        `        files: [${raceData.files.map(f => JSON.stringify(f)).join(', ')}]`,
-        `        color: ${JSON.stringify(raceData.color)}`,
-    ];
-    if (raceData.url)          fields.push(`        url: ${JSON.stringify(raceData.url)}`);
-    if (raceData.description)  fields.push(`        description: ${JSON.stringify(raceData.description)}`);
-    if (raceData.gpxUpdated)   fields.push(`        gpxUpdated: ${JSON.stringify(raceData.gpxUpdated)}`);
-    fields.push(`        useCalculatedStats: true`);
-    if (raceData.manualDistance) fields.push(`        manualDistance: ${raceData.manualDistance}`);
-    fields.push(`        category: ${JSON.stringify(raceData.category)}`);
-    if (raceData.date)         fields.push(`        date: ${JSON.stringify(raceData.date)}`);
-    return `    {\n${fields.join(',\n')}\n    }`;
+// Split an entry into { fieldName: source text }. Relies on the 8-space field
+// indent used throughout js/races.js; deeper lines belong to the field above.
+function parseEntryFields(entry) {
+    const fields = {};
+    let current = null;
+    for (const line of entry.split('\n').slice(1, -1)) {
+        const m = line.match(/^ {8}(\w+):/);
+        if (m) fields[current = m[1]] = line;
+        else if (current && !/^ {0,4}\}/.test(line)) fields[current] += '\n' + line;
+    }
+    for (const key in fields) fields[key] = fields[key].replace(/,\s*$/, '');
+    return fields;
+}
+
+// `existing` holds the fields of the entry being edited. Fields the form does not
+// know about (endDate, gpxYear, routeLinks, ...) are carried over untouched.
+function buildRaceEntry(raceData, existing = {}) {
+    const fields = { ...existing };
+    for (const key of ['id', 'name', 'files', 'gpxUpdated', 'color', 'url', 'description', 'laps', 'manualDistance', 'category', 'date']) {
+        if (!(key in raceData)) continue;
+        const value = raceData[key];
+        if (value) fields[key] = `        ${key}: ${JSON.stringify(value)}`;
+        else if (value === '') delete fields[key]; // cleared in the form
+    }
+    if (!existing.id) fields.useCalculatedStats = '        useCalculatedStats: true';
+    return `    {\n${Object.values(fields).join(',\n')}\n    }`;
 }
 
 function buildPRBody({ name, url, date, description, category, loopDistances, isEdit, originalName, submitter }) {
@@ -176,7 +187,7 @@ async function createRacePR(payload, token) {
     });
 
     // 2. Upload GPX if provided
-    let filePaths = originalFiles || [];
+    let filePaths; // edits without a new GPX keep the files they have
     if (gpxContent && gpxFilename) {
         const gpxFileSlug = slugify(gpxFilename.replace(/\.gpx$/i, '')) + '.gpx';
         const gpxPath = `race-calendar/${slug}/${gpxFileSlug}`;
@@ -206,6 +217,20 @@ async function createRacePR(payload, token) {
 
     const color = originalColor || darkColorPool[Math.floor(Math.random() * darkColorPool.length)];
 
+    // 4. For edits, take out the old entry but keep its fields
+    let existing = {};
+    if (isEdit) {
+        const bounds = findEntryBounds(appJs, originalId, originalName);
+        if (!bounds) throw new Error(`Fant ikke løpet "${originalName}" i js/races.js`);
+        existing = parseEntryFields(appJs.slice(bounds.start, bounds.end).trimEnd());
+        appJs = appJs.slice(0, bounds.start) + appJs.slice(bounds.end);
+        // A new GPX makes facts about the old one wrong
+        if (gpxContent) for (const key of ['gpxYear', 'laps', 'manualDistance', 'manualElevation']) delete existing[key];
+        // An end date before the new start date is left over from the previous edition
+        const endDate = existing.endDate?.match(/\d{4}-\d{2}-\d{2}/)?.[0];
+        if (endDate && date && endDate < date) delete existing.endDate;
+    }
+
     let newEntries;
     if (loopDistances?.length > 0) {
         const multi = loopDistances.length > 1;
@@ -216,31 +241,26 @@ async function createRacePR(payload, token) {
                 id: slugify(fullName), name: fullName, files: filePaths,
                 color: darkColorPool[Math.floor(Math.random() * darkColorPool.length)],
                 url, date, description,
-                manualDistance: ld.km,
-                category: distanceToCategory(ld.km)
-            });
+                ...(ld.laps ? { laps: ld.laps } : { manualDistance: ld.km }),
+                category: distanceToCategory(ld.km),
+                gpxUpdated: gpxContent ? new Date().toISOString().substring(0, 10) : undefined
+            }, existing);
         });
     } else {
         newEntries = [buildRaceEntry({
             id: isEdit ? originalId : slug,
             name, files: filePaths, color, url, date, description, category,
             gpxUpdated: gpxContent ? new Date().toISOString().substring(0, 10) : undefined
-        })];
+        }, existing)];
     }
 
-    // 4. Remove old entry for edits, then prepend new entries
-    if (isEdit) {
-        const bounds = findEntryBounds(appJs, originalId, originalName);
-        if (!bounds) throw new Error(`Fant ikke løpet "${originalName}" i js/races.js`);
-        appJs = appJs.slice(0, bounds.start) + appJs.slice(bounds.end);
-    }
-
+    // 5. Prepend new entries
     const marker = 'const raceRoutes = [';
     const insertAt = appJs.indexOf(marker) + marker.length;
     if (insertAt < marker.length) throw new Error('raceRoutes not found in js/races.js');
     appJs = appJs.slice(0, insertAt) + '\n' + newEntries.join(',\n') + ',' + appJs.slice(insertAt);
 
-    // 5. Commit js/races.js
+    // 6. Commit js/races.js
     await gh('/contents/js/races.js', {
         method: 'PUT',
         body: JSON.stringify({
@@ -251,7 +271,7 @@ async function createRacePR(payload, token) {
         })
     });
 
-    // 6. Open PR
+    // 7. Open PR
     const prTitle = isEdit
         ? `Update race: ${name}`
         : loopDistances?.length > 1
@@ -304,6 +324,17 @@ export default {
 
             if (!name) {
                 return new Response(JSON.stringify({ error: 'Mangler løpsnavn' }), {
+                    status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+                });
+            }
+            // Valid submissions are merged automatically and these values end up in the page's HTML
+            const invalid = /[<>"\\]/.test(name) || (payload.url && !/^https?:\/\/[^\s<>"]+$/.test(payload.url))
+                || (payload.date && !/^\d{4}-\d{2}-\d{2}$/.test(payload.date))
+                || (payload.originalColor && !/^#[0-9a-f]{3,8}$/i.test(payload.originalColor))
+                || (category && !/^[a-z0-9-]+$/.test(category))
+                || loopDistances?.some(ld => typeof ld.km !== 'number' || (ld.laps && typeof ld.laps !== 'number'));
+            if (invalid) {
+                return new Response(JSON.stringify({ error: 'Ugyldige tegn i navn, nettside eller dato' }), {
                     status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
                 });
             }

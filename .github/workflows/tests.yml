@@ -1,0 +1,27 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Race submissions are checked, built and merged by validate-race.yml
+    if: ${{ !startsWith(github.head_ref, 'add-race/') && !startsWith(github.head_ref, 'edit-race/') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Generated files are up to date (run "npm run build" if this fails)
+        run: python3 build-map-data.py --check && node build-race-pages.js --check
+      - run: npm test

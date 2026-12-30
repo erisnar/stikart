@@ -1,6 +1,64 @@
 // GPX race routes configuration
 const raceRoutes = [
     {
+        id: 'hornindal-rundt-38k',
+        name: 'Hornindal Rundt 38K',
+        files: ['race-calendar/HornindalRundt/HornindalRundt38K.gpx'],
+        gpxUpdated: '2026-12-30',
+        color: '#9b59b6',
+        url: 'https://hornindalrundt.no/',
+        useCalculatedStats: true,
+        category: 'short-trail',
+        date: '2027-07-03',
+    },
+    {
+        id: 'lustrafjorden-inn-ultra-50',
+        name: 'Lustrafjorden Inn Ultra 50',
+        files: ['race-calendar/LustrafjordenInn/Lustrafjorden_Inn_Ultra50.gpx'],
+        gpxUpdated: '2026-12-30',
+        color: '#0b7285',
+        url: 'https://www.lustrafjordeninn.no/distanser/50-km/',
+        useCalculatedStats: true,
+        category: 'marathon-trail',
+        date: '2027-06-12',
+    },
+    {
+        id: 'ecotrail-bergen-45k',
+        name: 'Ecotrail Bergen 45K',
+        files: ['race-calendar/ecotrail_bergen/Ecotrail_Bergen45km.gpx'],
+        gpxUpdated: '2026-12-30',
+        gpxYear: 2026,
+        color: '#2e7d32',
+        url: 'https://www.ecotrailbergen.com/course/trail-45-km',
+        useCalculatedStats: true,
+        category: 'marathon-trail',
+        date: '2027-06-26',
+    },
+    {
+        id: 'jotunheimvegen-ultra',
+        name: 'Jotunheimvegen Ultra',
+        files: ['race-calendar/Jotunheimvegen/Jotunheimvegen-Ultra-2026.gpx'],
+        gpxUpdated: '2026-12-30',
+        gpxYear: 2026,
+        color: '#d84315',
+        url: 'https://skaabufjellmaraton.no/distanser/ultralop/',
+        useCalculatedStats: true,
+        category: '50k',
+        date: '2027-08-21',
+    },
+    {
+        id: 'romeriksaasen-paa-langs',
+        name: 'Romeriksåsen på langs',
+        files: ['race-calendar/Romeriksåsen/rpl-2026.gpx'],
+        gpxUpdated: '2026-12-30',
+        gpxYear: 2026,
+        color: '#1565c0',
+        url: 'https://www.romerikeultra.no/p/19024/romeriksasen-pa-langs',
+        useCalculatedStats: true,
+        category: 'marathon-trail',
+        date: '2027-06-26',
+    },
+    {
         id: "kristiansund-havmaraton",
         name: "Kristiansund Havmaraton",
         files: ["race-calendar/kristiansund-havmaraton/havmaraton-23km.gpx"],
@@ -9,7 +67,7 @@ const raceRoutes = [
         description: "Løp på kyststi, langs kaianlegg og maritimt miljø, over svaberg og gjennom kystlynghei mens bølgene slår inn over land og sjøsprøyten står.",
         useCalculatedStats: true,
         category: "short-trail",
-        date: "2026-06-27"
+        date: '2027-06-26'
     },
     {
         id: "smve-soria-moria-til-verdens-ende",
@@ -20,7 +78,7 @@ const raceRoutes = [
         description: "Terrengultraløp på sti, traktorvei, grusvei og litt asfalt fra Soria Moria i Oslo til Verdens Ende på Tjøme.",
         useCalculatedStats: true,
         category: "100-miles",
-        date: "2026-05-30"
+        date: '2028-05-20'
     },
     {
         id: 'norefjell-trail-42k',
@@ -32,7 +90,7 @@ const raceRoutes = [
         description: 'A true test of endurance covering diverse terrain including gravel roads, technical single tracks, open mountain terrain, and fast runnable trails. The course passes Tempelseter and the lake of Istjenn, and reaches the peak of Høgevarde before descending to the finish.',
         useCalculatedStats: true,
         category: 'marathon-trail',
-        date: '2026-06-20',
+        date: '2027-06-19',
     },
     {
         id: "lommedalen-rundt",
@@ -43,9 +101,9 @@ const raceRoutes = [
         url: "https://www.lommedalenrundt.no/omlr",
         description: "Lommedalen Rundt er et løp på åsene rundt Lommedalen i Bærum, arrangert første gang i 2015.",
         useCalculatedStats: true,
-        manualDistance: 160,
+        laps: 8.44,
         category: "100-miles",
-        date: "2026-10-24"
+        date: '2027-10-30'
     },
     {
         id: 'nsm-ultra-2025',
@@ -56,7 +114,7 @@ const raceRoutes = [
         url: 'https://nordmarkaskogsmaraton.no/',
         useCalculatedStats: true,
         category: '50k',
-        date: '2026-06-20',
+        date: '2027-06-19',
         description: 'Nordmarka Skogsmaraton følger en flott løypetrase primært på grusveier gjennom grønne skogslandskaper, med kun ett parti på ca. 1,5 km på sti.',
     },
     {
@@ -75,6 +133,7 @@ const raceRoutes = [
         manualElevation: 15000,
         category: '100-miles-plus',
         date: '2027-07-01',
+        endDate: '2027-07-10',
         description: 'Oslo-Bergen Trail er et terrengultraløp fra Oslo til Bergen, arrangert første gang i 2021. Distansene spenner fra Gullbotn-Bergen 37K til Oslo-Bergen 500K for individuelle deltakere og lag.',
     },
     {
@@ -86,7 +145,7 @@ const raceRoutes = [
         url: 'https://www.nosenhundreds.com/',
         useCalculatedStats: true,
         category: '100k',
-        date: '2026-06-13',
+        date: '2027-06-19',
         description: 'Et ultraløp gjennom timeless peaks som forbinder Valdres og Hemsedal – der løperne tråkker stier som har vært livslinjer siden steinalderen.',
     },
     {
@@ -98,7 +157,7 @@ const raceRoutes = [
         url: 'http://www.nordmarkstravern.no/',
         useCalculatedStats: true,
         category: '50k',
-        date: '2026-09-05',
+        date: '2027-09-04',
         description: 'Dobbeltravern er 2 × klassikeren Nordmarkstravern – tur/retur Nordberg skole til Stryken, 60 km totalt. Halvparten sti, halvparten grus.',
     },
     {
@@ -163,7 +222,7 @@ const raceRoutes = [
         url: 'https://www.endless-shore.no/',
         useCalculatedStats: true,
         category: '100-miles',
-        date: '2026-05-23',
+        date: '2027-05-21',
         description: 'En blanding av lettløpt kyststi, steinete strender, kronglete røtter, furuskog og fantastiske utsikter langs Oslofjorden fra Jeløy til Nesodden.',
     },
     {
@@ -175,7 +234,7 @@ const raceRoutes = [
         url: 'https://www.endless-shore.no/',
         useCalculatedStats: true,
         category: '50-miles',
-        date: '2026-05-23',
+        date: '2027-05-22',
         description: 'En blanding av lettløpt kyststi, steinete strender, kronglete røtter, furuskog og fantastiske utsikter langs Oslofjorden fra Jeløy til Nesodden.',
     },
     {
@@ -187,7 +246,7 @@ const raceRoutes = [
         url: 'https://www.endless-shore.no/',
         useCalculatedStats: true,
         category: '50k',
-        date: '2026-05-23',
+        date: '2027-05-22',
         description: 'En blanding av lettløpt kyststi, steinete strender, kronglete røtter, furuskog og fantastiske utsikter langs Oslofjorden fra Jeløy til Nesodden.',
     },
     {
@@ -199,7 +258,7 @@ const raceRoutes = [
         url: 'https://www.sandnes100miles.no/',
         useCalculatedStats: true,
         category: '100-miles',
-        date: '2026-04-17',
+        date: '2027-04-16',
         description: 'Løpet går i nydelig og variert natur med alt fra fjell med vakre fjordutsikter til stille skogsstier. På den lengste distansen besøker man ikke mindre enn 28 fjell og nuter – alle rutene er svært teknisk krevende.',
     },
     {
@@ -211,7 +270,7 @@ const raceRoutes = [
         url: 'https://thearctictriple.no/lofoten-ultra-trail-100-miles',
         useCalculatedStats: true,
         category: '100-miles',
-        date: '2026-05-28',
+        date: '2027-06-04',
         description: 'Løpet starter med båttur fra Reine gjennom Reinefjorden til Kirkefjord, og traverserer 162 km over dramatisk Lofoten-landskap med over 7000 høydemeter – fra Kirkefjorden i Moskenes til mål i Svolvær.',
     },
     {
@@ -223,7 +282,7 @@ const raceRoutes = [
         url: 'https://thearctictriple.no/lofoten-ultra-trail-50-miles',
         useCalculatedStats: true,
         category: '50-miles',
-        date: '2026-05-28',
+        date: '2027-06-05',
         description: 'Løpet dekker 88 kilometer med over 3500 høydemeter gjennom dramatisk fjellandskap på Lofoten, fra Leknes til Svolvær. Hele løypa er merket og viser frem den spektakulære arktiske naturen på øygruppen.',
     },
     {
@@ -235,7 +294,7 @@ const raceRoutes = [
         url: 'https://thearctictriple.no/lofoten-ultra-trail-48-km',
         useCalculatedStats: true,
         category: 'marathon-trail',
-        date: '2026-05-28',
+        date: '2027-06-05',
         description: 'Løpet går 48 kilometer med over 2500 høydemeter fra Torvdalshalsen på Vestvågøy til Svolvær på Austvågøy, med en brutal start opp fjellet til en lang rygg med enestående utsikt.',
     },
     {
@@ -247,7 +306,7 @@ const raceRoutes = [
         url: 'https://mmctrail.no/100m',
         useCalculatedStats: true,
         category: '100-miles',
-        date: '2026-08-01',
+        date: '2027-08-06',
         description: 'Løpet starter med rolig, løpbart terreng gjennom trøndersk skog, men de siste 40 km er de mest krevende – med 4000 høydemeter, myrlendt terreng, fjellplatåer og alpine topper inkludert Blåhåmmårkleppen (1007 moh).',
     },
     {
@@ -259,7 +318,7 @@ const raceRoutes = [
         url: 'https://mmctrail.no/100k',
         useCalculatedStats: true,
         category: '100k',
-        date: '2026-08-01',
+        date: '2027-08-06',
         description: 'Løpet starter i Meråker sentrum og de første 30 kilometerne går opp til Nøstmo, før ruten følger 70k-løypa over ni topper. Med 4750 høydemeter gjennom fjell- og myrterreng er dette en teknisk krevende ultraløype.',
     },
     {
@@ -271,7 +330,7 @@ const raceRoutes = [
         url: 'https://mmctrail.no/70k',
         useCalculatedStats: true,
         category: '50-miles',
-        date: '2026-08-01',
+        date: '2027-08-07',
         description: '70-kilometersløypa har 4000 høydemeter og krysser ni topper over 1000 meter gjennom varierende terreng med myr, nakent fjell og skogssti.',
     },
     {
@@ -283,7 +342,7 @@ const raceRoutes = [
         url: 'https://xtremeidfjord.no/hardangerjokulen-ultra/',
         useCalculatedStats: true,
         category: '100k',
-        date: '2026-07-11',
+        date: '2027-07-10',
         description: 'Løypa tar deg rundt ein av Noregs vakraste isbrear, Hardangerjøkulen, gjennom fjellterreng langs DNT-ruter med nokre enkle og nokre svært teknisk krevande parti.',
     },
     {
@@ -295,7 +354,7 @@ const raceRoutes = [
         url: 'https://xtremeidfjord.no/hardangerjokulen-ultra/',
         useCalculatedStats: true,
         category: 'short-trail',
-        date: '2026-07-11',
+        date: '2027-07-10',
         description: 'Løpet går gjennom høyfjellsterreng rundt Hardangerjøkulen og følger DNTs rutenett med varierende teknisk vanskelighetsgrad. Løypa inkluderer høytliggende fjellterreng med mulig snødekke.',
     },
     {
@@ -357,7 +416,7 @@ const raceRoutes = [
         url: 'https://www.lustrafjordeninn.no/',
         useCalculatedStats: true,
         category: '100k',
-        date: '2026-08-14',
+        date: '2027-06-11',
         description: 'Løpet går fra Kaupanger til Skjolden over ca. 104 km og 6000 høydemeter langs gamle ferdselsstier i Indre Sogn, med Hurrungane og Jotunheimen som bakteppe og kontrasten mellom hvite breer, grønne marker og turkisblå fjord.',
     },
     {
@@ -369,7 +428,7 @@ const raceRoutes = [
         url: 'https://hornindalrundt.no/',
         useCalculatedStats: true,
         category: '50-miles',
-        date: '2026-07-04',
+        date: '2027-07-03',
         description: 'Traseen gjennomføres over 75 km og 5600 høydemeter, omgitt av spektakulære fjell mellom Jotunheimen og Nordsjøen. Underveis skimter man Jostedalsbreen i sør, Sunnmørsalpane i nord og havet i vest.',
     },
     {
@@ -378,10 +437,10 @@ const raceRoutes = [
         files: ['race-calendar/HardangerviddaMaraton/hardangervidda-marathon-43k.gpx'],
         gpxUpdated: '2026-02-02',
         color: '#d4ac0d',
-        url: 'https://xtremeidfjord.no/hardangerjokulen-ultra/',
+        url: 'https://xtremeidfjord.no/hardangervidda-marathon/',
         useCalculatedStats: true,
         category: 'marathon-trail',
-        date: '2026-08-29',
+        date: '2027-08-28',
         description: 'Løpet går i fjellterreng i spektakulære omgivelser på Hardangervidda, med to blytunge klatreetapper og store naturopplevelser på vidda.',
     },
     {
@@ -393,7 +452,7 @@ const raceRoutes = [
         url: 'https://www.nosenhundreds.com/50km',
         useCalculatedStats: true,
         category: '50k',
-        date: '2026-06-14',
+        date: '2027-06-19',
         description: '50-kilometersløypa har 1900 høydemeter med bratte stigninger og en krevende fjelltravars, og starter med en umiddelbar 550-meters stigning til Nøsakampen. Ruten fortsetter over Gilafjellet og avsluttes med en push over Grønsenknippa.',
     },
     {
@@ -405,7 +464,7 @@ const raceRoutes = [
         url: 'https://www.krsultra.no/lop/krsultra-60',
         useCalculatedStats: true,
         category: '50k',
-        date: '2026-04-11',
+        date: '2027-04-10',
         description: 'Utforsk det vakre, bynære terrenget som Kristiansand har å by på. KRSUltra er den perfekte måten å starte ultrasesongen på – enten du er en erfaren løper eller nysgjerrig nybegynner.',
     },
     {
@@ -417,7 +476,7 @@ const raceRoutes = [
         url: 'https://grenlandultrarunners.no/skogvokteren-ultra-2/',
         useCalculatedStats: true,
         category: '50-miles',
-        date: '2026-05-02',
+        date: '2027-05-08',
         description: 'Grenlands årlige ultrafest med lavterskel og autentisk profil på vårlige stier i overgangen april–mai.',
     },
     {
@@ -426,10 +485,10 @@ const raceRoutes = [
         files: ['race-calendar/ecotrail/ecotrail_oslo_80km_2026.gpx'],
         gpxUpdated: '2026-02-17',
         color: '#40916c',
-        url: 'https://oslo.ecotrail.com/en/race-ecotrail-oslo/trail-80-km',
+        url: 'https://www.ecotrailoslo.com/',
         useCalculatedStats: true,
         category: '50-miles',
-        date: '2026-05-30',
+        date: '2027-05-29',
         description: 'Løypa går på urbane stier og tekniske stier gjennom Nordmarka og Bærumsmarka, med siste fem kilometer langs fjorden inn til felles målgang på Huk, Bygdøy.',
     },
     {
@@ -438,10 +497,10 @@ const raceRoutes = [
         files: ['race-calendar/ecotrail/ecotrail_oslo_50km_2026.gpx'],
         gpxUpdated: '2026-02-17',
         color: '#74c69d',
-        url: 'https://oslo.ecotrail.com/en/race-ecotrail-oslo/trail-80-km',
+        url: 'https://www.ecotrailoslo.com/',
         useCalculatedStats: true,
         category: '50k',
-        date: '2026-05-30',
+        date: '2027-05-29',
         description: 'Fra start i Holmenkollen med panoramautsikt over Oslo, gjennom Sørkedalen og Bogstadvannet, ned langs teknisk og kupert Lysakerelva og videre langs Oslofjorden til målgang på Huk, Bygdøy. Løypa kombinerer grusveier og teknisk sti.',
     },
     {
@@ -450,10 +509,11 @@ const raceRoutes = [
         files: ['race-calendar/SognefjordTrail/STR+50K+2026.gpx'],
         gpxUpdated: '2026-02-17',
         color: '#0077b6',
-        url: 'https://www.sognefjordtrailrun.com/50k',
+        url: 'https://www.sognefjordtrailrun.com/ultra',
         useCalculatedStats: true,
         category: '50k',
-        date: '2026-06-06',
+        date: '2027-08-28',
+        gpxYear: 2026,
         description: 'En perfekt miks av skogsstier, fjordstier og høyfjell, med en krevende stigning til Store Haugmelen (1172 moh) etterfulgt av rask nedstigning tilbake til målgang ved den majestetiske Sognefjorden.',
     },
     {
@@ -465,7 +525,7 @@ const raceRoutes = [
         url: 'https://www.vhut.no/loyper/',
         useCalculatedStats: true,
         category: '100k',
-        date: '2026-06-06',
+        date: '2027-05-29',
         description: 'Et terrengultraløp gjennom nordre Vestfold med kun 6% asfalt, 5200 høydemeter og 147 km gjennom 2 fylker og 5 kommuner – med motto «krevende men fair» og mange steder med lokalhistorisk betydning.',
     },
     {
@@ -477,7 +537,7 @@ const raceRoutes = [
         url: 'https://www.vhut.no/loyper/',
         useCalculatedStats: true,
         category: '50-miles',
-        date: '2026-06-06',
+        date: '2027-05-29',
         description: '87-kilometersløypa har 3000 høydemeter og kun 2,6 km asfalt gjennom variert fjell- og skogslandskap i Vestfold.',
     },
     {
@@ -489,7 +549,7 @@ const raceRoutes = [
         url: 'https://www.vhut.no/loyper/',
         useCalculatedStats: true,
         category: '50k',
-        date: '2026-06-07',
+        date: '2027-05-30',
         description: '50-kilometersløypa har 1530 høydemeter og kun 2,4 km asfalt gjennom fjell- og skogslandskap i Vestfold.',
     },
     {
@@ -501,7 +561,7 @@ const raceRoutes = [
         url: 'https://www.jotunheimentrailrun.com/',
         useCalculatedStats: true,
         category: '50-miles',
-        date: '2026-07-31',
+        date: '2027-07-02',
         description: 'Løpet byr på fantastisk fjelllterreng i Jotunheimen med distanser fra 12K til 70K. Deltakerne opplever storslåtte utsikter og krevende høydeforskjeller gjennom noe av Norges råeste fjellnatur.',
     },
     {
@@ -513,7 +573,7 @@ const raceRoutes = [
         url: 'https://bodorunfestival.no/bodoryggen/',
         useCalculatedStats: true,
         category: 'marathon-trail',
-        date: '2026-08-01',
+        date: '2027-07-31',
         description: 'Bodøryggen tar løperne fra fjell til fjell – Ramnfloget, Junkerfjellet, Skautuva, Løpsfjellet, Keiservarden og Rønvikfjellet – med utsikt mot Lofotveggen, Landegode og Børvasstindan.',
     },
     {
@@ -561,7 +621,7 @@ const raceRoutes = [
         url: 'https://msm.no/en/mountain-challenge/loypekart-tromso-mountain-challenge/',
         useCalculatedStats: true,
         category: '50k',
-        date: '2026-08-22',
+        date: '2027-08-21',
         description: 'Løpet starter ved Snarbyeidet og traverserer fjellterreng inkludert den krevende stigningen til Bønntuva (760 moh) og ned gjennom Fløyfjellet, med ni sjekkpunkter gjennom det dramatiske Tromsø-landskapet.',
     },
     {
@@ -573,7 +633,7 @@ const raceRoutes = [
         url: 'https://blefjellsbeste.com/',
         useCalculatedStats: true,
         category: '50k',
-        date: '2026-07-24',
+        date: '2027-07-24',
         description: 'Terrengløp på Blefjell som passerer flere av de flotteste plassene på Store-Ble. Sosialt og uformelt løp med tilbud til alle som liker å bevege seg ute i skog og fjell.',
     },
     {
@@ -590,7 +650,7 @@ const raceRoutes = [
         url: 'https://blefjellsbeste.com/',
         useCalculatedStats: true,
         category: '100k',
-        date: '2026-07-24',
+        date: '2027-07-23',
         description: 'Terrengløp på Blefjell som passerer flere av de flotteste plassene på Store-Ble. Sosialt og uformelt løp med tilbud til alle som liker å bevege seg ute i skog og fjell.',
     },
     {
@@ -602,7 +662,7 @@ const raceRoutes = [
         url: 'https://www.nekrotrail.no/',
         useCalculatedStats: true,
         category: '50k',
-        date: '2026-05-09',
+        date: '2027-05-08',
         description: 'BRINGING YOU SALVATION IN THE MOMENT-WORLD OF ULTRA – COMBINING DEATH WITH BREATH, HOLY WITH UNHOLY, FOOD AND FRIENDSHIP ON SPACESHIP EARTH!',
     },
     {
@@ -614,7 +674,7 @@ const raceRoutes = [
         url: 'https://birken.no/no/lopebirken/ultrabirken-60-km',
         useCalculatedStats: true,
         category: '50k',
-        date: '2026-06-12',
+        date: '2027-06-12',
         description: 'Løpet starter på Sjusjøen Langrennsarena og går gjennom variert og krevende høyfjellsterreng til målgang ved Håkons Hall i Lillehammer, med løypas høyeste punkt på 1072 moh ved Nevelfjell.',
     },
     {
@@ -638,7 +698,7 @@ const raceRoutes = [
         url: 'https://www.lysefjordenxtrails.com/',
         useCalculatedStats: true,
         category: '50k',
-        date: '2026-06-06',
+        date: '2027-06-05',
         description: 'Et velkjent og populært ultraløp som starter på Oanes kai, går via Preikestolen basecamp og Brattelid, fortsetter inn Daladalen og opp monsterbakken til Nordrestølstjern, og ender ved Lysebotn turisthytte.',
     },
     {
@@ -674,7 +734,7 @@ const raceRoutes = [
         url: 'https://www.synnfjellskyrace.no/',
         useCalculatedStats: true,
         category: 'short-trail',
-        date: '2026-06-27',
+        date: '2027-06-26',
         description: 'Synnfjell Sky Race tilbyr krevende ruter gjennom spektakulært fjellterreng med start og mål ved Spåtind Fjellhotell. Den lengste løypa på 35 km inkluderer en tøff start mot Skjervungfjellet og en kongeetappe opp mot Høgkampen og Spåtindtoppen.',
     },
     {
@@ -698,7 +758,7 @@ const raceRoutes = [
         url: 'https://www.ecotrailbergen.com/',
         useCalculatedStats: true,
         category: '50-miles',
-        date: '2026-06-27',
+        date: '2027-06-26',
         description: 'Den lengste distansen i Ecotrail Bergen krysser Vidden og når høydepunktet ved Hauggjelsvarden (674 m), før den nedstiger mot Åsane gjennom kulturlandskap og skogsveier. Løpet avsluttes med en siste stigning over Veten (486 m) tilbake til mål.',
     },
     {
@@ -710,7 +770,7 @@ const raceRoutes = [
         url: 'https://blacklakerace.com/',
         useCalculatedStats: true,
         category: 'marathon-trail',
-        date: '2026-07-11',
+        date: '2027-07-10',
         description: 'A demanding mountain route combining runnable terrain, steep climbs, and exposed ridge running. Features a grueling ascent gaining 850+ vertical meters toward Trollstolen, high-altitude ridge running to Trolltinden (1241 m), and technical descents with spectacular fjord views.',
     },
     {
@@ -733,9 +793,9 @@ const raceRoutes = [
         color: '#16a085',
         url: 'https://www.hoyjordrundtogrundt.no/',
         useCalculatedStats: true,
-        manualDistance: 55,
+        laps: 5,
         category: '50k',
-        date: '2026-08-15',
+        date: '2027-08-21',
         description: '55 km er fem runder av den 11 km lange løypa med ca. 470 høydemeter per runde. En herlig dag fylt med løpeglede i Vestfold!',
     },
     {
@@ -746,9 +806,9 @@ const raceRoutes = [
         color: '#148f77',
         url: 'https://www.hoyjordrundtogrundt.no/',
         useCalculatedStats: true,
-        manualDistance: 77,
+        laps: 7,
         category: '50-miles',
-        date: '2026-08-15',
+        date: '2027-08-21',
         description: '77 km er syv runder av den 11 km lange løypa med ca. 470 høydemeter per runde – for de som liker å løpe hele dagen!',
     },
     {
@@ -760,7 +820,7 @@ const raceRoutes = [
         url: 'https://hoftoppers.hof-il.no/',
         useCalculatedStats: true,
         category: 'marathon-trail',
-        date: '2026-08-08',
+        date: '2027-08-07',
         description: 'Løypa starter ved Hofhallen og tar deg gjennom fem toppturmål via Stokkelia, Vestfjellet, Eidstoppen, Vassbånn og Ravnåskollen med variasjon mellom grusvei og terreng.',
     },
     {
@@ -772,7 +832,7 @@ const raceRoutes = [
         url: 'https://www.ecotrailtrondheim.com/',
         useCalculatedStats: true,
         category: '50-miles',
-        date: '2026-08-22',
+        date: '2027-08-21',
         description: 'Langt og vakkert – Trondheim på sitt beste! EcoTrail Trondheim 80 km er en krevende langdistanse gjennom variert natur og kulturlandskap i Trondheims omgivelser.',
     },
     {
@@ -784,7 +844,7 @@ const raceRoutes = [
         url: 'https://www.ecotrailtrondheim.com/',
         useCalculatedStats: true,
         category: '50k',
-        date: '2026-08-22',
+        date: '2027-08-21',
         description: 'EcoTrail Trondheim 50 km er en utfordring for både erfarne og nybegynnere innen ultra, gjennom variert og vakkert terreng rundt Trondheim.',
     },
     {
@@ -856,7 +916,7 @@ const raceRoutes = [
         url: 'https://fyriresort.com/fyri-trail-by-salomon/',
         useCalculatedStats: true,
         category: '50k',
-        date: '2026-09-19',
+        date: '2027-09-18',
         description: 'Welcome to Fýri Trail, an immersive trail running event set against the stunning backdrop of the Norwegian mountains.',
     },
     {
@@ -868,7 +928,7 @@ const raceRoutes = [
         url: 'https://www.hauern.no/next/p/53154/hauernultra',
         useCalculatedStats: true,
         category: 'marathon-trail',
-        date: '2026-09-19',
+        date: '2027-09-25',
         description: 'Løypa går på en god blanding av grusvei og sti gjennom nydelige områder i Drammensmarka.',
     },
     {
@@ -892,7 +952,7 @@ const raceRoutes = [
         url: 'https://www.trondheimskogsmaraton.no/',
         useCalculatedStats: true,
         category: 'marathon-trail',
-        date: '2026-09-01',
+        date: '2027-10-09',
         description: 'Velkommen til det flotteste terrengløpet i Trondheim, med start og mål på Granåsen arena. Den flotte løypetraseen tar deg gjennom flotte omgivelser i Bymarka.',
     },
 ];

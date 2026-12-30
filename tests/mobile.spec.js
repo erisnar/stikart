@@ -160,3 +160,13 @@ test('GPX download button downloads a .gpx file', async ({ page }) => {
     ]);
     expect(download.suggestedFilename()).toMatch(/\.gpx$/);
 });
+
+test('"Ikke vis igjen" skips the welcome screen on the next visit', async ({ page }) => {
+    await page.goto('/index.html');
+    await page.locator('#welcome-dismiss').check();
+    await page.getByRole('button', { name: 'Velg løp fra listen' }).tap();
+
+    await page.reload();
+    await expect.poll(() => page.locator('.race-item').count()).toBeGreaterThan(5);
+    await expect(page.locator('#mobile-welcome')).toBeHidden();
+});

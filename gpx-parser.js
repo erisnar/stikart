@@ -82,8 +82,6 @@ function parseGPXToGeoJSON(gpxText) {
         coordinates.push([lon, lat, ele]);
     });
 
-    const stats = calculateGPXStats(coordinates);
-
     const waypoints = Array.from(gpxDoc.querySelectorAll('wpt'))
         .map(wpt => ({
             name: wpt.querySelector('name')?.textContent?.trim() || 'Sjekkpunkt',
@@ -91,6 +89,13 @@ function parseGPXToGeoJSON(gpxText) {
             lng: parseFloat(wpt.getAttribute('lon'))
         }))
         .filter(wp => !isNaN(wp.lat) && !isNaN(wp.lng));
+
+    return toGeoJSON({ coordinates, waypoints });
+}
+
+// Also takes the contents of a map-data/*.json file (see build-map-data.py)
+function toGeoJSON({ coordinates, waypoints }) {
+    const stats = calculateGPXStats(coordinates);
 
     return {
         type: 'FeatureCollection',

@@ -57,6 +57,41 @@ function formatDate(dateStr) {
     return `${day}. ${month} ${year}`;
 }
 
+function isPastRace(race) {
+    return (race.endDate || race.date) < new Date().toISOString().slice(0, 10);
+}
+
+// `date` is the day this distance starts. Only races that themselves run over
+// several days have an `endDate`.
+function formatRaceDate(race) {
+    const text = race.endDate ? `${formatDate(race.date)} – ${formatDate(race.endDate)}` : formatDate(race.date);
+    return isPastRace(race) && getRouteType(race) === 'race' ? `Ny dato ikke klar (sist ${text})` : text;
+}
+
+function fmtKm(km) {
+    return km.toFixed(1).replace('.', ',');
+}
+
+function formatLaps(laps, lapKm) {
+    return `${String(laps).replace('.', ',')} runder à ${fmtKm(lapKm)} km`;
+}
+
+// Lap races: the GPX holds one lap. `laps` may be a fraction when the last lap
+// is cut short (100 miles in Lommedalen is 8.44 laps).
+function repeatLaps(points, laps = 1, kmKey) {
+    if (laps <= 1 || points.length === 0) return points;
+    const lapKm = points[points.length - 1][kmKey];
+    const all = [...points];
+    for (let lap = 1; lap < laps; lap++) {
+        for (const p of points) {
+            const km = p[kmKey] + lap * lapKm;
+            if (km > laps * lapKm) break;
+            all.push({ ...p, [kmKey]: km });
+        }
+    }
+    return all;
+}
+
 function debounce(func, wait) {
     let timeout;
     return function(...args) {

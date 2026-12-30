@@ -181,7 +181,7 @@ async function handleRaceSubmit(event) {
         const entries = Array.from(document.querySelectorAll('.loop-distance-entry'));
         loopDistances = entries.map(el => ({
             km: parseFloat(el.querySelector('.loop-dist-km').value)
-        }));
+        })).map(e => ({ ...e, laps: Math.round(e.km / _parsedGpxStats.distance * 100) / 100 }));
         if (loopDistances.some(e => isNaN(e.km) || e.km < 10)) {
             showError('Alle distanser må være minst 10 km.');
             return;

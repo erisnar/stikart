@@ -14,7 +14,7 @@ jobs:
       pull-requests: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -180,10 +180,14 @@ jobs:
                       ['git', 'diff', '--unified=0', 'origin/main...HEAD', '--', 'js/races.js']
                   ).decode('utf-8', errors='replace')
                   added = [float(m) for m in re.findall(r'^\+\s*manualDistance:\s*(\d+(?:\.\d+)?)', diff, re.MULTILINE)]
-                  if added and max(added) >= MIN_KM:
+                  laps = [float(m) for m in re.findall(r'^\+\s*laps:\s*(\d+(?:\.\d+)?)', diff, re.MULTILINE)]
+                  # laps is rounded to 2 decimals, so allow a little slack
+                  if laps and max(laps) * total_km >= MIN_KM - 0.5:
+                      print(f"  Lap race — {total_km:.1f} km x {max(laps)} laps ✓")
+                  elif added and max(added) >= MIN_KM:
                       print(f"  Loop course — GPX = {total_km:.1f} km, manualDistance = {max(added):.0f} km ✓")
                   else:
-                      print(f"ERROR: total distance {total_km:.1f} km is less than {MIN_KM} km and no valid manualDistance found")
+                      print(f"ERROR: total distance {total_km:.1f} km is less than {MIN_KM} km and no valid laps/manualDistance found")
                       sys.exit(1)
               except Exception as e:
                   print(f"ERROR: could not check manualDistance: {e}")
@@ -194,7 +198,7 @@ jobs:
         continue-on-error: true
 
       - name: Comment validation result
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const passed = '${{ steps.validate.outcome }}' === 'success';
@@ -208,8 +212,31 @@ jobs:
               body
             });
 
+      - name: Build map data and race pages
+        if: steps.validate.outcome == 'success'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          git fetch origin "$HEAD_REF"
+          git checkout -B build-map-data FETCH_HEAD
+          python3 build-map-data.py
+          # Without the image the page still works, so a map server hiccup must not stop the merge
+          npm ci && npx playwright install --with-deps chromium && node build-race-pages.js --images || node build-race-pages.js
+          git add -A map-data lop sitemap.xml
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Build map data and race pages'
+            git push origin "HEAD:refs/heads/$HEAD_REF"
+          fi
+
       - name: Auto-merge if valid
         if: steps.validate.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh pr merge ${{ github.event.pull_request.number }} --squash --delete-branch
+        run: |
+          # GitHub needs a moment to recompute mergeability after the push above
+          for attempt in 1 2 3 4 5; do
+            gh pr merge ${{ github.event.pull_request.number }} --squash --delete-branch && exit 0
+            sleep 10
+          done
+          exit 1

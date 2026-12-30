@@ -12,7 +12,7 @@ const kartverketLayer = L.tileLayer('https://cache.kartverket.no/v1/wmts/1.0.0/t
     attribution: '&copy; <a href="https://www.kartverket.no/" target="_blank">Kartverket</a>'
 });
 
-osmLayer.addTo(map);
+kartverketLayer.addTo(map);
 
 L.control.scale({
     metric: true,
@@ -60,7 +60,6 @@ const raceLayers = {};
 const layerStates = {};
 const racePolylines = {};
 const hitAreaPolylines = {};
-const raceDecorators = {};
 const raceMarkers = {};
 let activeCheckpointMarkers = [];
 let focusedRaceName = null; // which race is visually emphasized on the map — separate from selectedRaceName (which race the info panel shows)
@@ -74,20 +73,10 @@ raceRoutes.forEach(race => {
 
 // ── Map helpers ───────────────────────────────────────────────────────────────
 
-function makeArrowPattern(color, opacity) {
-    return [{
-        repeat: 300,
-        symbol: L.Symbol.arrowHead({
-            pixelSize: 18,
-            polygon: true,
-            pathOptions: { stroke: true, fill: true, color: '#000', fillColor: color, fillOpacity: opacity, opacity, weight: 1 }
-        })
-    }];
-}
-
 function buildRoutePoints(raceName) {
     const polylines = racePolylines[raceName];
     if (!polylines) return [];
+    const race = raceRoutes.find(r => r.name === raceName);
     const points = [];
     let cumDist = 0;
     let prev = null;
@@ -98,7 +87,7 @@ function buildRoutePoints(raceName) {
             prev = ll;
         }
     }
-    return points;
+    return repeatLaps(points, race?.laps, 'cumDist');
 }
 
 function nearestOnRoute(points, lat, lng) {
@@ -160,7 +149,6 @@ function regenerateColors() {
         const race = raceRoutes.find(r => r.name === name);
         if (race) {
             polylines.forEach(pl => pl.setStyle({ color: race.color }));
-            (raceDecorators[name] || []).forEach(dec => dec.setPatterns(makeArrowPattern(race.color, 0)));
         }
     }
 
@@ -225,18 +213,32 @@ function pickRace(name) {
 
 // ── Race loading ──────────────────────────────────────────────────────────────
 
-async function loadRace(race) {
+// Map drawing uses the small files in map-data/. Falls back to the organiser's
+// full GPX if one has not been built yet.
+async function fetchRoute(gpxFile) {
+    const small = await fetch(gpxFile.replace('race-calendar/', 'map-data/') + '.json');
+    if (small.ok) return toGeoJSON(await small.json());
+    return parseGPXToGeoJSON(await (await fetch(gpxFile)).text());
+}
+
+const raceLoads = {};
+
+// Safe to call repeatedly: selecting a race while loadRaces() is running must
+// not load (and draw) it twice.
+function loadRace(race) {
+    return raceLoads[race.name] ??= loadRaceOnce(race);
+}
+
+async function loadRaceOnce(race) {
     try {
         const allCoordinates = [];
         let totalDistance = 0;
         let totalElevationGain = 0;
         const allWaypoints = [];
-        if (!raceElevationData[race.name]) raceElevationData[race.name] = [];
+        raceElevationData[race.name] = [];
 
         for (const gpxFile of race.files) {
-            const response = await fetch(gpxFile);
-            const gpxText = await response.text();
-            const geoJSON = parseGPXToGeoJSON(gpxText);
+            const geoJSON = await fetchRoute(gpxFile);
 
             if (geoJSON.features && geoJSON.features.length > 0) {
                 const feature = geoJSON.features[0];
@@ -262,7 +264,10 @@ async function loadRace(race) {
 
         if (!race.checkpoints && allWaypoints.length) race.checkpoints = allWaypoints;
 
-        race.distance = race.manualDistance !== undefined ? race.manualDistance : totalDistance;
+        const laps = race.laps || 1;
+        race.lapKm = totalDistance;
+        raceElevationData[race.name] = repeatLaps(raceElevationData[race.name], laps, 'km');
+        race.distance = race.manualDistance !== undefined ? race.manualDistance : totalDistance * laps;
 
         if (!race.checkpoints && race.distance > 0) {
             race.checkpoints = [0.25, 0.50, 0.75].map(p => {
@@ -271,7 +276,7 @@ async function loadRace(race) {
             });
             race.autoCheckpoints = true;
         }
-        race.elevation = race.manualElevation !== undefined ? race.manualElevation : totalElevationGain;
+        race.elevation = race.manualElevation !== undefined ? race.manualElevation : Math.round(totalElevationGain * laps);
 
         if (!racePolylines[race.name]) racePolylines[race.name] = [];
 
@@ -307,13 +312,6 @@ async function loadRace(race) {
             });
             hitArea.addTo(raceLayers[race.name]);
             polyline.addTo(raceLayers[race.name]);
-
-            if (!raceDecorators[race.name]) raceDecorators[race.name] = [];
-            const decorator = L.polylineDecorator(polyline, {
-                patterns: makeArrowPattern(race.color, 0)
-            });
-            raceDecorators[race.name].push(decorator);
-            decorator.addTo(raceLayers[race.name]);
         });
 
         if (allCoordinates.length > 0) {
@@ -335,6 +333,7 @@ async function loadRace(race) {
         console.log(`Loaded race: ${race.name} (${race.files.length} segments)`);
     } catch (error) {
         console.error(`Error loading ${race.name}:`, error);
+        delete raceLoads[race.name]; // allow a retry
     }
 }
 
@@ -359,8 +358,6 @@ function highlightRace(activeName) {
                 pl.setStyle({ opacity: 0.15, weight: 2 });
             }
         });
-        const race = raceRoutes.find(r => r.name === name);
-        (raceDecorators[name] || []).forEach(dec => dec.setPatterns(makeArrowPattern(race.color, 0)));
         const markers = raceMarkers[name];
         if (markers) {
             markers.start.setOpacity(isActive ? 1 : 0);
@@ -372,7 +369,7 @@ function highlightRace(activeName) {
     activeCheckpointMarkers.forEach(m => m.marker.remove());
     activeCheckpointMarkers = [];
     const activeRace = raceRoutes.find(r => r.name === activeName);
-    if (activeRace && activeRace.checkpoints && activeRace.checkpoints.length > 0) {
+    if (activeRace && !activeRace.autoCheckpoints && activeRace.checkpoints && activeRace.checkpoints.length > 0) {
         const routePoints = buildRoutePoints(activeName);
         if (routePoints && routePoints.length > 0) {
             resolveCheckpoints(activeRace.checkpoints, activeName)
@@ -403,7 +400,6 @@ function resetRaceStyles() {
     for (const [name, polylines] of Object.entries(racePolylines)) {
         const race = raceRoutes.find(r => r.name === name);
         polylines.forEach(pl => pl.setStyle({ color: race.color, opacity: 0.8, weight: 3 }));
-        (raceDecorators[name] || []).forEach(dec => dec.setPatterns(makeArrowPattern(race.color, 0)));
         const markers = raceMarkers[name];
         if (markers) {
             markers.start.setOpacity(0);
@@ -429,14 +425,15 @@ L.Control.CustomLayers = L.Control.extend({
                 <div class="layer-dropdown-header">Kartlag</div>
                 <div class="layer-section">
                     <label class="layer-checkbox-item">
-                        <input type="radio" name="base-layer" value="kartverket">
+                        <input type="radio" name="base-layer" value="kartverket" checked>
                         <span>Norgeskart</span>
                     </label>
                     <label class="layer-checkbox-item">
-                        <input type="radio" name="base-layer" value="osm" checked>
+                        <input type="radio" name="base-layer" value="osm">
                         <span>OpenStreetMap</span>
                     </label>
                 </div>
+                <button class="layer-action-btn" onclick="regenerateColors()">Nye farger på løypene</button>
             </div>
         `;
 

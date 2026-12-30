@@ -1,6 +1,6 @@
 # Nye løp
 
-Østmarka Fifty, 03.10.2026
+Østmarka Fifty, 02.10.2027
 mangler gpx
 
 Hvittingfoss trail challenge, 05.09.26
@@ -16,7 +16,7 @@ Velkommen til den 8. utgaven av Morsan & Farsanløpet – et spektakulært langl
 Løpet går fra et hemmelig startsted i Norddalen i Skjomen til Haugfjell stasjon, og byr på småpene 47+ kilometer med store naturopplevelser, utfordringer og fantastisk stemning underveis.
 
 
-Breheimen ultra, 06.08.26 - får ikke tak i gpx
+Breheimen ultra, 05.08.2027 (50 og 80 km over to dager) - får ikke tak i gpx
 Breheimen Ultra er et kompakt, vakkert men krevende hytte-til-hytte-løp over høyfjell, brelandskap, stein og ur. Med vær og vind skaper dette store kontraster – fra Jotunheimen og gjennom Breheimen får du med deg de to villeste nasjonalparkene i Norge.
 
 

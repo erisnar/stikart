@@ -13,6 +13,11 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://stikart.no/">
     <meta property="og:locale" content="nb_NO">
+    <meta property="og:image" content="https://stikart.no/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Kart med løyper for ultraløp i Norge">
+    <meta name="twitter:card" content="summary_large_image">
 
     <script type="application/ld+json">
     {
@@ -36,7 +41,6 @@
     <div id="filter-bar">
         <div class="filter-btn-row">
             <button id="info-btn" onclick="showInfoOverlay()" title="Informasjon">ℹ️</button>
-            <button id="regenerate-colors-btn" onclick="regenerateColors()" title="Endre farger">🎨</button>
             <div class="filter-icon-btn" id="month-filter-btn" title="Filtrer måned">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
@@ -151,10 +155,13 @@
             <img src="favicon.svg" alt="Stikart" class="mobile-welcome-logo">
             <h2>Stikart</h2>
             <p>Ultraløp i Norge</p>
+            <img src="welcome-race.webp" alt="Et løp åpnet i Stikart, med løype på kartet, dato og høydeprofil" class="mobile-welcome-shot" width="412" height="420">
+            <p>Trykk på et løp for å se løype, høydeprofil og dato, og laste ned GPX.</p>
             <div class="mobile-welcome-actions">
-                <button class="mobile-welcome-btn primary" onclick="welcomeLoadAll()">Last ned alle kart</button>
-                <button class="mobile-welcome-btn secondary" onclick="welcomePickFromList()">Velg løp fra listen</button>
+                <button class="mobile-welcome-btn primary" onclick="welcomePickFromList()">Velg løp fra listen</button>
+                <button class="mobile-welcome-btn secondary" onclick="closeWelcome()">Se alle løp på kartet</button>
             </div>
+            <label class="mobile-welcome-dismiss"><input type="checkbox" id="welcome-dismiss"> Ikke vis igjen</label>
         </div>
     </div>
 
@@ -174,8 +181,8 @@
                     <li><strong>Trykk på en løype</strong> for å se informasjon om løpet</li>
                     <li><strong>Last ned GPX</strong> fra popup-vinduet for hvert løp</li>
                     <li><strong>Bruk filtrene</strong> øverst for å filtrere etter måned eller distanse</li>
-                    <li><strong>🎨-knappen</strong> gir alle løypene nye tilfeldige farger</li>
-                    <li><strong>Kartlag-knappen</strong> oppe til høyre lar deg bytte mellom Norgeskart og OpenStreetMap</li>
+                    <li><strong>Avansert</strong> nederst på hvert løp har pacing-kalkulator og fargevalg</li>
+                    <li><strong>Kartlag-knappen</strong> oppe til høyre lar deg bytte mellom Norgeskart og OpenStreetMap, og gi løypene nye farger</li>
                 </ul>
 
                 <div class="submit-race-teaser">
@@ -185,8 +192,11 @@
                     <button class="info-link submit-race-teaser-btn" onclick="showMissingRacesPanel()" style="margin-top:8px">Løp uten løype →</button>
                 </div>
 
+                <p><a href="/lop/">Alle løp fra A til Å</a></p>
+
                 <h3>Kartdata</h3>
                 <p>Kartet bruker <a href="https://www.kartverket.no/" target="_blank">Kartverket</a> (Norgeskart) og <a href="https://www.openstreetmap.org/" target="_blank">OpenStreetMap</a> som bakgrunnskart.</p>
+                <p>For at siden skal laste raskt, tegner kartet en forenklet versjon av løypene. <strong>Last ned GPX</strong> gir deg hele filen vi har fått fra arrangøren. Bruk den når du skal løpe, og sjekk alltid arrangørens nettside for siste versjon.</p>
 
                 <h3>Besøksstatistikk</h3>
                 <p id="visit-count" class="visit-count">Laster...</p>
@@ -217,14 +227,19 @@
                         <span class="missing-race-desc">Fra Golleneset til Runde fyr langs Atlanterhavskysten</span>
                     </li>
                     <li>
-                        <span class="missing-race-date">06.08.2026</span>
-                        <span class="missing-race-name">Breheimen Ultra</span>
-                        <span class="missing-race-desc">Hytte-til-hytte-løp gjennom Jotunheimen og Breheimen</span>
+                        <span class="missing-race-date">05.08.2027</span>
+                        <a href="https://breheimenultra.no/" target="_blank" rel="noopener noreferrer" class="missing-race-name">Breheimen Ultra</a>
+                        <span class="missing-race-desc">50 eller 80 km over to dager, Sognefjellshytta til Sota Sæter</span>
                     </li>
                     <li>
-                        <span class="missing-race-date">22.08.2026</span>
-                        <a href="https://skaabufjellmaraton.no/distanser/ultralop/" target="_blank" rel="noopener noreferrer" class="missing-race-name">Jotunheimsvegen Ultra</a>
-                        <span class="missing-race-desc">Fra Bygdin Høifjellshotell til Skåbu sentrum, ~70 km</span>
+                        <span class="missing-race-date">14.08.2027</span>
+                        <a href="https://www.geilotrailrun.com/" target="_blank" rel="noopener noreferrer" class="missing-race-name">Geilo Trail Run</a>
+                        <span class="missing-race-desc">42 km fra Vestlia, Geilo</span>
+                    </li>
+                    <li>
+                        <span class="missing-race-date">26.06.2027</span>
+                        <a href="https://www.ecotrailbergen.com/course/trail-91-km" target="_blank" rel="noopener noreferrer" class="missing-race-name">Ecotrail Bergen 91K</a>
+                        <span class="missing-race-desc">91 km fra Krokeide til Bergen. Arrangørens GPX mangler høydedata</span>
                     </li>
                     <li>
                         <span class="missing-race-date">15.08.2026</span>
@@ -317,7 +332,6 @@
 
     <!-- Leaflet JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://unpkg.com/leaflet-polylinedecorator@1.6.0/dist/leaflet.polylineDecorator.js"></script>
 
     <!-- GPX parser -->
     <script src="gpx-parser.js"></script>

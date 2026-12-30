@@ -50,6 +50,7 @@ function injectStructuredData() {
             '@type': 'SportsEvent',
             name: race.name,
             startDate: race.date,
+            endDate: race.endDate,
             url: race.url,
             description: race.description,
             location: { '@type': 'Place', name: race.name + ', Norge' },
@@ -77,7 +78,7 @@ const priorityRace = routeFromSearchParams(params);
 if (priorityRace) {
     loadRace(priorityRace).then(() => {
         selectRace(priorityRace.name);
-        if (!isTouchDevice) loadRaces(priorityRace);
+        loadRaces(priorityRace);
     });
 } else {
     // Try to center on the visitor's approximate location via IP geolocation —
@@ -91,7 +92,7 @@ if (priorityRace) {
         })
         .catch(() => {});
 
-    if (!isTouchDevice) loadRaces();
+    loadRaces();
 }
 
 map.on('click', () => {

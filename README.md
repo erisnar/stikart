@@ -4,7 +4,7 @@ Interactive map for discovering trail running and ultra race routes in Norway. L
 
 ## Features
 
-- ~50 Norwegian trail and ultra races with GPX routes on an interactive Leaflet map
+- ~80 Norwegian trail and ultra races with GPX routes on an interactive Leaflet map
 - Elevation profiles with interactive cursor and pace planner with checkpoint splits
 - Filter by month, distance category, or search by name
 - GPX download for every race
@@ -19,6 +19,29 @@ python3 server.py
 
 The Python server is needed to avoid CORS errors when fetching local GPX files.
 
+## Stopping the server and cleaning up
+
+If the server runs in your terminal, stop it with `Ctrl+C`. A server started in the background (or from another terminal/tool) keeps running until you stop it explicitly:
+
+```bash
+# Is anything serving on port 8000? Shows PID and command, no output = nothing running
+lsof -nP -iTCP:8000 -sTCP:LISTEN
+
+# Stop it
+kill $(lsof -t -iTCP:8000 -sTCP:LISTEN)
+```
+
+`npm test` reuses a server already running on port 8000 and otherwise starts and stops its own, so tests never leave one behind.
+
+To remove local leftovers:
+
+```bash
+rm -rf test-results playwright-report   # Playwright output (gitignored)
+git status --short                      # untracked or modified files
+git clean -nd                           # preview untracked files that would be deleted
+git clean -fd                           # delete them (keeps gitignored files like node_modules/)
+```
+
 ## Adding races
 
 The preferred way is through the submission form on the site ("Mangler det et løp?"). This opens a GitHub PR that is auto-validated and merged.
@@ -27,7 +50,8 @@ To add directly:
 
 1. Create a folder under `race-calendar/` and add the GPX file
 2. Add an entry to `raceRoutes` in `js/races.js` — see the race entry format in [CLAUDE.md](CLAUDE.md)
-3. Run the `gpxUpdated` stamping script from CLAUDE.md if adding multiple files at once
+3. Run `npm run build` to build the small map file, the race page and its map image
+4. Run the `gpxUpdated` stamping script from CLAUDE.md if adding multiple files at once
 
 ## Integration tests
 

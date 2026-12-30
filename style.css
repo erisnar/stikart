@@ -139,7 +139,7 @@ body {
 .race-popup .race-share-btn {
     padding: 8px 4px;
     background: none;
-    color: #888;
+    color: #666;
     border: none;
     font-size: 0.9em;
     cursor: pointer;
@@ -170,22 +170,6 @@ body {
     gap: 2px;
     flex-shrink: 0;
     align-items: center;
-}
-
-.popup-color-btn {
-    background: none;
-    border: none;
-    color: #aaa;
-    cursor: pointer;
-    padding: 2px 4px;
-    line-height: 1;
-    transition: color 0.15s;
-    display: flex;
-    align-items: center;
-}
-
-.popup-color-btn:hover {
-    color: #116A7B;
 }
 
 
@@ -274,6 +258,20 @@ body {
     flex: 1;
 }
 
+.layer-action-btn {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    background: none;
+    border: none;
+    border-top: 1px solid #eee;
+    font: inherit;
+    font-size: 13px;
+    color: #116A7B;
+    text-align: left;
+    cursor: pointer;
+}
+
 .layer-section {
     border-bottom: 1px solid #CDC2AE;
 }
@@ -327,7 +325,7 @@ body {
 
 .layer-category-arrow {
     font-size: 9px;
-    color: #888;
+    color: #666;
     transition: transform 0.2s;
     display: inline-block;
 }
@@ -410,35 +408,6 @@ body {
     transform: scale(0.95);
 }
 
-#regenerate-colors-btn {
-    background: linear-gradient(135deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3, #54a0ff);
-    background-size: 300% 300%;
-    border: none;
-    border-radius: 8px;
-    width: 36px;
-    height: 36px;
-    font-size: 16px;
-    cursor: pointer;
-    transition: all 0.3s;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    animation: gradient-shift 3s ease infinite;
-}
-
-@keyframes gradient-shift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
-
-#regenerate-colors-btn:hover {
-    transform: scale(1.05);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-}
-
-#regenerate-colors-btn:active {
-    transform: scale(0.95);
-}
-
 #month-select,
 #category-select,
 #route-type-select {
@@ -477,27 +446,24 @@ body {
         gap: 6px;
     }
 
-    #info-btn,
-    #regenerate-colors-btn {
-        width: 32px;
-        height: 32px;
+    .leaflet-touch .leaflet-bar a,
+    .layer-control-btn {
+        width: 44px;
+        height: 44px;
+        line-height: 44px;
+    }
+
+    #info-btn {
+        width: 44px;
+        height: 44px;
         font-size: 14px;
         flex-shrink: 0;
     }
 
-    /* Hidden on mobile until all routes are loaded */
-    .filter-icon-btn {
-        display: none;
-    }
-
-    .filter-icon-btn.visible {
-        display: flex;
-    }
-
     /* Mobile: collapse to icon button, select overlaid invisibly */
-    .filter-icon-btn.visible {
-        width: 32px;
-        height: 32px;
+    .filter-icon-btn {
+        width: 44px;
+        height: 44px;
         background: white;
         border-radius: 8px;
         box-shadow: 0 2px 8px rgba(0,0,0,0.15);
@@ -531,6 +497,7 @@ body {
         width: 100%;
         height: 100%;
         min-width: unset;
+        font-size: 16px;
         padding: 0;
         box-shadow: none;
     }
@@ -604,7 +571,7 @@ body {
 
 .panel-arrow {
     font-size: 10px;
-    color: #888;
+    color: #666;
     margin-left: 6px;
     display: inline-block;
     transform: rotate(0deg);
@@ -733,7 +700,7 @@ body {
     align-items: center;
     justify-content: center;
     z-index: 1;
-    color: #888;
+    color: #666;
 }
 
 .minimize-detail {
@@ -761,15 +728,33 @@ body {
 
     .close-detail,
     .minimize-detail {
-        width: 22px;
-        height: 22px;
-        font-size: 13px;
+        top: 0;
+        right: 0;
+        width: 44px;
+        height: 44px;
+        font-size: 18px;
         background: transparent;
         border-radius: 0;
     }
 
     .minimize-detail {
-        right: 40px;
+        right: 44px;
+    }
+
+    .race-popup-header {
+        padding-right: 76px;
+    }
+
+    .race-popup .race-link,
+    .race-popup .race-share-btn {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 8px 16px;
+    }
+
+    .race-download-link {
+        padding: 12px 0;
     }
 
     .race-detail-overlay {
@@ -794,7 +779,8 @@ body {
 
     .race-detail-overlay.minimized .race-popup-details,
     .race-detail-overlay.minimized .race-description,
-    .race-detail-overlay.minimized .route-description {
+    .race-detail-overlay.minimized .route-description,
+    .race-detail-overlay.minimized .advanced-section {
         display: none;
     }
 
@@ -805,7 +791,6 @@ body {
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        padding-right: 60px;
     }
 
     .race-detail-overlay.minimized .elevation-chart-wrapper {
@@ -845,6 +830,11 @@ body {
         font-size: 1.05em;
         box-shadow: 4px 0 20px rgba(0,0,0,0.15);
     }
+
+    /* Keep the filters clear of the open detail sidebar */
+    body:has(#race-detail-overlay:not(.hidden)) #filter-bar {
+        left: 410px;
+    }
 }
 
 /* Info Overlay */
@@ -878,8 +868,8 @@ body {
     position: absolute;
     top: 12px;
     right: 12px;
-    width: 32px;
-    height: 32px;
+    width: 44px;
+    height: 44px;
     border: none;
     background: #CDC2AE;
     border-radius: 50%;
@@ -1011,8 +1001,8 @@ body {
     color: #116A7B;
     font-size: 0.95em;
     cursor: pointer;
-    padding: 0;
-    margin-bottom: 16px;
+    padding: 12px 12px 12px 0;
+    margin: -12px 0 4px;
     display: inline-block;
 }
 
@@ -1046,7 +1036,7 @@ body {
 
 .missing-race-date {
     font-size: 0.8em;
-    color: #999;
+    color: #666;
 }
 
 .missing-race-name {
@@ -1068,7 +1058,7 @@ a.missing-race-name:hover {
 
 .form-hint {
     font-size: 0.83em;
-    color: #888;
+    color: #666;
     margin: 0 0 7px 0 !important;
 }
 
@@ -1096,7 +1086,8 @@ a.missing-race-name:hover {
     padding: 10px 12px;
     border: 1.5px solid #d0cbc5;
     border-radius: 7px;
-    font-size: 0.95em;
+    font-size: 16px; /* iPhones zoom in on fields below 16px */
+    font-family: inherit;
     color: #222;
     background: #fafafa;
     transition: border-color 0.15s;
@@ -1210,13 +1201,13 @@ a.missing-race-name:hover {
 
 .pace-auto-splits-note {
     font-size: 0.8em;
-    color: #999;
+    color: #666;
     margin: 0 0 8px 0;
     font-style: italic;
 }
 
 .gpx-date {
-    color: #999;
+    color: #666;
     font-size: 0.85em;
     margin-left: 4px;
 }
@@ -1316,10 +1307,11 @@ a.missing-race-name:hover {
     flex-shrink: 0;
     background: none;
     border: none;
-    color: #aaa;
+    color: #666;
     font-size: 1em;
     cursor: pointer;
-    padding: 2px 4px;
+    padding: 15px;
+    margin: -15px -11px -15px 0;
     line-height: 1;
     transition: color 0.15s;
 }
@@ -1396,9 +1388,28 @@ a.missing-race-name:hover {
     padding: 12px 16px;
     font-size: 1em;
     cursor: pointer;
+    min-height: 44px;
     font-weight: 600;
 }
 
+.mobile-welcome-shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 36vh;
+    object-fit: cover;
+    object-position: bottom;
+    border: 1px solid #e8e4e0;
+    border-radius: 10px;
+    margin-bottom: 12px;
+}
+.mobile-welcome-dismiss {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 12px;
+    font-size: 0.9em;
+    color: #666;
+}
 .mobile-welcome-btn.primary {
     background: #116A7B;
     color: #fff;
@@ -1432,21 +1443,21 @@ a.missing-race-name:hover {
 
 .search-input-wrapper svg {
     flex-shrink: 0;
-    color: #888;
+    color: #666;
 }
 
 #search-input {
     flex: 1;
     border: none;
     background: transparent;
-    font-size: 14px;
+    font-size: 16px;
     color: #333;
     outline: none;
     min-width: 0;
 }
 
 #search-input::placeholder {
-    color: #aaa;
+    color: #666;
 }
 
 .search-clear-btn {
@@ -1454,7 +1465,7 @@ a.missing-race-name:hover {
     background: none;
     cursor: pointer;
     font-size: 15px;
-    color: #888;
+    color: #666;
     padding: 0 2px;
     line-height: 1;
     flex-shrink: 0;
@@ -1506,6 +1517,7 @@ a.missing-race-name:hover {
     align-items: center;
     width: 100%;
     padding: 10px 15px;
+    min-height: 44px;
     background: none;
     border: none;
     font-size: 0.9em;
@@ -1523,11 +1535,11 @@ a.missing-race-name:hover {
 
 .pace-section-chevron {
     font-size: 1.1em;
-    color: #aaa;
+    color: #666;
     transition: transform 0.15s;
 }
 
-details.pace-section[open] .pace-section-chevron {
+details.pace-section[open] > .pace-section-toggle .pace-section-chevron {
     transform: rotate(90deg);
 }
 
@@ -1622,7 +1634,7 @@ details.pace-section[open] .pace-section-chevron {
 
 .pace-overlay-table-wrap .pace-desc {
     font-size: 12px;
-    color: #aaa;
+    color: #666;
     margin: 0 0 12px;
     line-height: 1.5;
 }
@@ -1660,7 +1672,7 @@ details.pace-section[open] .pace-section-chevron {
     padding: 3px 7px;
     border: 1px solid #ddd;
     border-radius: 5px;
-    font-size: 13px;
+    font-size: 16px;
     font-family: inherit;
     outline: none;
 }
@@ -1674,7 +1686,7 @@ details.pace-section[open] .pace-section-chevron {
 }
 
 .pace-input-label {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
     color: #333;
     white-space: nowrap;
@@ -1738,7 +1750,7 @@ details[open] .pace-desc-summary::before {
 }
 
 .pace-desc {
-    font-size: 11px;
+    font-size: 12px;
     color: #333;
     margin: 6px 0 0;
     line-height: 1.5;
@@ -1746,7 +1758,7 @@ details[open] .pace-desc-summary::before {
 
 .pace-hint {
     font-size: 13px;
-    color: #aaa;
+    color: #666;
     margin: 4px 0;
 }
 
@@ -1806,8 +1818,13 @@ details[open] .pace-desc-summary::before {
 
 .spl-meta {
     font-size: 11px;
-    color: #999;
+    color: #666;
     grid-column: 1 / -1;
     grid-row: 2;
     font-variant-numeric: tabular-nums;
+}
+
+.advanced-section .pace-section {
+    border-top: none;
+    margin-top: 0;
 }

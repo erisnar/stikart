@@ -3,11 +3,12 @@
     "private": true,
     "description": "Dev dependencies only — the app itself has no build step and no runtime npm dependencies.",
     "scripts": {
+        "build": "python3 build-map-data.py && node build-race-pages.js --images",
         "test": "playwright test",
         "test:headed": "playwright test --headed",
         "test:ui": "playwright test --ui"
     },
     "devDependencies": {
-        "@playwright/test": "^1.53.0"
+        "@playwright/test": "^1.66.1"
     }
 }
