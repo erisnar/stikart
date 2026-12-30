@@ -398,7 +398,7 @@ const raceRoutes = [
     {
         id: 'oslo-trail-challenge-21k',
         name: 'Oslo Trail Challenge 21k',
-        files: ['race-calendar/OsloTrailChallenge/OTC_21k_v03.gpx'],
+        files: ['race-calendar/OsloTrailChallenge/OTC_21K_v03.gpx'],
         gpxUpdated: '2026-08-31',
         color: '#f0b27a',
         url: 'https://langtoglenge.org/en/events_en/otc_en.html',

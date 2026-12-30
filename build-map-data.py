@@ -11,6 +11,7 @@ import json
 import math
 import re
 import sys
+import unicodedata
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -38,6 +39,12 @@ def main():
     check = '--check' in sys.argv
     races = (ROOT / 'js/races.js').read_text(encoding='utf-8')
     gpx_files = sorted(set(re.findall(r'''["'](race-calendar/[^"']+\.gpx)["']''', races)))
+    # macOS ignores upper/lower case in file names, GitHub does not
+    on_disk = {unicodedata.normalize('NFC', p.relative_to(ROOT).as_posix())
+               for p in (ROOT / 'race-calendar').rglob('*.gpx')}
+    missing = [g for g in gpx_files if unicodedata.normalize('NFC', g) not in on_disk]
+    if missing:
+        sys.exit('Not found (check upper/lower case): ' + ', '.join(missing))
     stale = []
     wanted = set()
     for gpx in gpx_files:
