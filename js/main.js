@@ -69,11 +69,10 @@ function injectStructuredData() {
 
 // ── Startup ───────────────────────────────────────────────────────────────────
 
-injectStructuredData();
 regenerateColors();
 
-const params = new URLSearchParams(window.location.search);
-const priorityRace = routeFromSearchParams(params);
+const priorityRace = routeFromUrl();
+if (!priorityRace) injectStructuredData(); // race pages have their own
 
 if (priorityRace) {
     loadRace(priorityRace).then(() => {
@@ -81,17 +80,6 @@ if (priorityRace) {
         loadRaces(priorityRace);
     });
 } else {
-    // Try to center on the visitor's approximate location via IP geolocation —
-    // no permission prompt, city-level accuracy. Falls back to Oslo on any error.
-    fetch('https://ipapi.co/json/')
-        .then(r => r.json())
-        .then(data => {
-            if (data.latitude && data.longitude) {
-                map.setView([data.latitude, data.longitude], 9, {animate: false});
-            }
-        })
-        .catch(() => {});
-
     loadRaces();
 }
 
@@ -102,7 +90,7 @@ map.on('click', () => {
 });
 
 window.addEventListener('popstate', () => {
-    const race = routeFromSearchParams(new URLSearchParams(window.location.search));
+    const race = routeFromUrl();
     if (race) {
         if (race.name !== selectedRaceName) {
             const isLoaded = racePolylines[race.name] && racePolylines[race.name].length > 0;

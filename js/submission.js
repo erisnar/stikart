@@ -15,14 +15,14 @@ function _resetSubmitForm() {
 }
 
 function _setFormMode(isEdit) {
-    document.getElementById('submit-form-title').textContent = isEdit ? 'Foreslå endring' : 'Legg til løp';
+    document.getElementById('submit-form-title').textContent = isEdit ? 'Endre løp' : 'Legg til løp';
     document.getElementById('submit-form-intro').textContent = isEdit
-        ? 'Endre informasjon om løpet. Last kun opp ny GPX-fil ved endring av løype.'
-        : 'Fyll inn info og last opp GPX-filen. Løpet legges til automatisk hvis GPX-en er gyldig og distansen er over 10 km.';
+        ? 'Rett det som er feil. Endringen kommer på kartet automatisk etter noen minutter. Last bare opp ny GPX-fil hvis løypa er endret.'
+        : 'Fyll inn info og last opp GPX-filen. Løpet kommer på kartet automatisk hvis filen er gyldig og distansen er minst 10 km.';
     document.getElementById('gpx-required-label').textContent = isEdit ? '' : '*';
     document.getElementById('gpx-file-input').required = !isEdit;
     document.getElementById('gpx-edit-hint').style.display = isEdit ? '' : 'none';
-    document.getElementById('submit-race-btn').textContent = isEdit ? 'Send inn endring' : 'Send inn løp';
+    document.getElementById('submit-race-btn').textContent = isEdit ? 'Lagre endring' : 'Legg til løp';
     document.getElementById('original-race-id').value = isEdit ? (_editMode?.originalId || '') : '';
 }
 
@@ -193,7 +193,7 @@ async function handleRaceSubmit(event) {
     }
 
     btn.disabled = true;
-    btn.textContent = 'Sender inn…';
+    btn.textContent = 'Lagrer…';
 
     try {
         const name = document.getElementById('race-name-input').value.trim();
@@ -221,14 +221,14 @@ async function handleRaceSubmit(event) {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
 
-        const verb = isEdit ? 'Endringen er sendt inn' : 'Løpet er sendt inn';
-        successEl.innerHTML = `${verb}! <a href="${data.prUrl}" target="_blank" rel="noopener">Se PR #${data.prNumber} →</a><br><small>Merges automatisk etter validering.</small>`;
+        const what = isEdit ? 'Endringen er lagret og' : 'Løpet er lagt inn og';
+        successEl.innerHTML = `${what} er på kartet om noen minutter, hvis den automatiske sjekken går bra. <a href="${data.prUrl}" target="_blank" rel="noopener">Følg med på GitHub (PR #${data.prNumber}) →</a>`;
         successEl.style.display = '';
         btn.style.display = 'none';
         _editMode = null;
     } catch (err) {
         showError(`Feil: ${err.message}`);
         btn.disabled = false;
-        btn.textContent = 'Send inn løp';
+        btn.textContent = isEdit ? 'Lagre endring' : 'Legg til løp';
     }
 }

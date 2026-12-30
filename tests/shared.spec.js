@@ -40,7 +40,7 @@ test('each module exposes its key globals after page load', async ({ page }) => 
         // utils.js
         slugify:               typeof slugify === 'function',
         escapeHtml:            typeof escapeHtml === 'function',
-        routeQuery:            typeof routeQuery === 'function',
+        racePath:              typeof racePath === 'function',
         routeFromSearchParams: typeof routeFromSearchParams === 'function',
         haversineKm:           typeof haversineKm === 'function',
         formatDate:            typeof formatDate === 'function',
@@ -211,11 +211,12 @@ test('every race page shows the same distance and climb as the map', async ({ pa
         const results = await Promise.all(raceRoutes.map(async race => {
             const html = await (await fetch(`/lop/${race.id}/`)).text();
             const doc = new DOMParser().parseFromString(html, 'text/html');
-            const facts = doc.querySelector('dl').textContent;
+            const facts = doc.querySelector('#race-detail-content').textContent;
             const ok = facts.includes(`${fmtKm(race.distance)} km`)
                 && (!race.elevation || facts.includes(`${race.elevation} m`))
-                && (!race.url || doc.querySelector('.actions a').getAttribute('href') === race.url)
-                && raceBySlug(new URL(doc.querySelector('.actions a:last-child').href).search.split('=')[1]) === race;
+                && (!race.url || doc.querySelector('.race-link').getAttribute('href') === race.url)
+                && doc.title === raceTitle(race)
+                && doc.querySelector('[rel=canonical]').href === `https://stikart.no${racePath(race)}`;
             return ok ? null : race.id;
         }));
         return results.filter(Boolean);
@@ -226,4 +227,23 @@ test('every race page shows the same distance and climb as the map', async ({ pa
 test('lap races say how many laps', async ({ page }) => {
     await page.goto('/index.html?race=lommedalen-rundt');
     await expect(page.locator('.race-laps')).toHaveText('8,44 runder à 19,1 km', { timeout: 15000 });
+});
+
+test('a race page opens the map on that race, and closing it returns to the front page', async ({ page }) => {
+    const siteTitle = await page.goto('/').then(() => page.title());
+    await page.goto('/lop/lommedalen-rundt/');
+    await expect(page.locator('#race-detail-content .elevation-chart')).toBeVisible({ timeout: 15000 });
+    await expect(page.locator('#race-detail-content h3')).toHaveText('Lommedalen Rundt');
+    await page.locator('#close-detail').click();
+    expect(new URL(page.url()).pathname).toBe('/');
+    expect(await page.title()).toBe(siteTitle);
+});
+
+test('selecting a race and old ?race= links both use the race page address', async ({ page }) => {
+    await page.goto('/?race=lommedalen-rundt');
+    await expect.poll(() => new URL(page.url()).pathname + new URL(page.url()).search, { timeout: 15000 }).toBe('/lop/lommedalen-rundt/');
+    await page.evaluate(() => { closeRaceDetail(); return selectRace('NSM Ultra 2025'); });
+    expect(new URL(page.url()).pathname).toBe('/lop/nsm-ultra-2025/');
+    await page.goBack();
+    await expect(page.locator('#race-detail-overlay')).toBeHidden();
 });

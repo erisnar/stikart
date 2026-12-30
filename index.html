@@ -2,6 +2,7 @@
 <html lang="no">
 <head>
     <meta charset="UTF-8">
+    <base href="/"> <!-- the race pages in lop/ are copies of this file -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Stikart – interaktivt kart over ultraløp og terrengløp i Norge</title>
     <meta name="description" content="Utforsk ultraløp og terrengløp i Norge på et interaktivt kart. Se løyper, distanser og høydemeter, og last ned GPX for løp som Lommedalen Rundt, Norefjell Trail og NSM Ultra.">
@@ -98,7 +99,7 @@
     <!-- Race List Panel -->
     <div id="race-panel" class="race-panel">
         <div class="race-panel-handle" id="panel-handle">
-            <span class="race-count" id="race-count">0 løp</span>
+            <span class="race-count" id="race-count">Løpskalender</span>
             <span class="panel-arrow">&#9650;</span>
         </div>
         <div class="panel-search">
@@ -158,7 +159,7 @@
             <img src="welcome-race.webp" alt="Et løp åpnet i Stikart, med løype på kartet, dato og høydeprofil" class="mobile-welcome-shot" width="412" height="420">
             <p>Trykk på et løp for å se løype, høydeprofil og dato, og laste ned GPX.</p>
             <div class="mobile-welcome-actions">
-                <button class="mobile-welcome-btn primary" onclick="welcomePickFromList()">Velg løp fra listen</button>
+                <button class="mobile-welcome-btn primary" onclick="welcomePickFromList()">Åpne løpskalenderen</button>
                 <button class="mobile-welcome-btn secondary" onclick="closeWelcome()">Se alle løp på kartet</button>
             </div>
             <label class="mobile-welcome-dismiss"><input type="checkbox" id="welcome-dismiss"> Ikke vis igjen</label>
@@ -179,20 +180,19 @@
                 <h3>Slik bruker du kartet</h3>
                 <ul>
                     <li><strong>Trykk på en løype</strong> for å se informasjon om løpet</li>
-                    <li><strong>Last ned GPX</strong> fra popup-vinduet for hvert løp</li>
-                    <li><strong>Bruk filtrene</strong> øverst for å filtrere etter måned eller distanse</li>
+                    <li><strong>Last ned GPX</strong> på hvert løp gir deg løypa til klokka</li>
+                    <li><strong>Løpskalender</strong> nederst viser alle løp etter dato, og filtrene øverst velger måned og distanse</li>
                     <li><strong>Avansert</strong> nederst på hvert løp har pacing-kalkulator og fargevalg</li>
                     <li><strong>Kartlag-knappen</strong> oppe til høyre lar deg bytte mellom Norgeskart og OpenStreetMap, og gi løypene nye farger</li>
                 </ul>
 
                 <div class="submit-race-teaser">
                     <h3>Mangler det et løp?</h3>
-                    <p>Send inn GPX-filen og vi legger løpet til på kartet.</p>
-                    <button class="info-link submit-race-teaser-btn" onclick="showSubmitRaceForm()">Legg til løp →</button>
-                    <button class="info-link submit-race-teaser-btn" onclick="showMissingRacesPanel()" style="margin-top:8px">Løp uten løype →</button>
+                    <p>Legg det til selv! Last opp GPX-filen, så blir den sjekket automatisk og løpet er på kartet etter noen minutter.</p>
+                    <button class="info-link submit-race-teaser-btn" onclick="showSubmitRaceForm()">Legg til løp</button>
+                    <p><button class="info-link-inline" onclick="showMissingRacesPanel()">Løp som mangler GPX</button></p>
+                    <p>Er noe feil på et løp? Åpne løpet og trykk på blyanten for å rette det selv.</p>
                 </div>
-
-                <p><a href="/lop/">Alle løp fra A til Å</a></p>
 
                 <h3>Kartdata</h3>
                 <p>Kartet bruker <a href="https://www.kartverket.no/" target="_blank">Kartverket</a> (Norgeskart) og <a href="https://www.openstreetmap.org/" target="_blank">OpenStreetMap</a> som bakgrunnskart.</p>
@@ -201,20 +201,19 @@
                 <h3>Besøksstatistikk</h3>
                 <p id="visit-count" class="visit-count">Laster...</p>
                 <p>stikart.no lagrer trafikk for nettstedet. Statistikken viser hvor mye hvert enkelt område av nettstedet blir besøkt. Vi kan ikke spore din bruk av nettstedet tilbake til deg som enkeltperson.</p>
-                <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer" class="info-link">Les mer om personvern hos GoatCounter →</a>
+                <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">Les mer om personvern hos GoatCounter →</a>
 
                 <h3>Bidra</h3>
-                <p>Stikart er et åpent prosjekt. Har du forslag til nye løp, feil å rapportere, eller ønsker å bidra med kode?</p>
-                <a href="https://github.com/erisnar/stikart" target="_blank" rel="noopener noreferrer" class="info-link">
-                    Se prosjektet på GitHub →
-                </a>
+                <p>Stikart er et åpent prosjekt. Vil du bidra med kode eller melde fra om en feil på siden, gjør du det på GitHub.</p>
+                <p><a href="https://github.com/erisnar/stikart" target="_blank" rel="noopener noreferrer">Se prosjektet på GitHub →</a></p>
+                <p><a href="/lop/">Alle løp fra A til Å</a></p>
             </div>
 
             <!-- Missing races panel -->
             <div id="info-missing-panel" class="info-content" style="display:none">
                 <button class="submit-race-back" onclick="closeMissingRacesPanel()">← Tilbake</button>
-                <h2>Løp uten GPX-løype</h2>
-                <p>Disse løpene mangler foreløpig GPX-fil. Har du løypefilen? <button class="info-link-inline" onclick="closeMissingRacesPanel(); showSubmitRaceForm()">Send den inn →</button></p>
+                <h2>Løp som mangler GPX</h2>
+                <p>Har du GPX-filen til et av disse løpene? <button class="info-link-inline" onclick="closeMissingRacesPanel(); showSubmitRaceForm()">Legg til løpet selv</button></p>
                 <ul class="missing-races-list">
                     <li>
                         <span class="missing-race-date">09.05.2026</span>
@@ -263,7 +262,7 @@
             <div id="info-submit-panel" class="info-content" style="display:none">
                 <button class="submit-race-back" onclick="closeSubmitRaceForm()">← Tilbake</button>
                 <h2 id="submit-form-title">Legg til løp</h2>
-                <p id="submit-form-intro" class="submit-race-intro">Fyll inn info og last opp GPX-filen. Løpet legges til automatisk hvis GPX-en er gyldig og distansen er over 10 km.</p>
+                <p id="submit-form-intro" class="submit-race-intro">Fyll inn info og last opp GPX-filen. Løpet kommer på kartet automatisk hvis filen er gyldig og distansen er minst 10 km.</p>
 
                 <form id="submit-race-form" onsubmit="handleRaceSubmit(event)">
                     <input type="hidden" id="original-race-id" value="">
@@ -312,7 +311,7 @@
                     <div class="form-group">
                         <label class="form-label" for="race-submitter-input">Ditt navn</label>
                         <input type="text" id="race-submitter-input" class="form-input"
-                            placeholder="Valgfritt — brukes i pull request">
+                            placeholder="Valgfritt, vises på GitHub">
                     </div>
 
                     <!-- honeypot: must stay empty -->
@@ -323,7 +322,7 @@
                     <div id="submit-race-success" class="submit-race-success" style="display:none"></div>
 
                     <button type="submit" id="submit-race-btn" class="submit-race-btn">
-                        Send inn løp
+                        Legg til løp
                     </button>
                 </form>
             </div>

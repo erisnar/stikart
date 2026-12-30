@@ -9,7 +9,7 @@ test('shows the welcome screen and opens the race list from it', async ({ page }
 
     const welcome = page.locator('#mobile-welcome');
     await expect(welcome).toBeVisible();
-    await page.getByRole('button', { name: 'Velg løp fra listen' }).tap();
+    await page.getByRole('button', { name: 'Åpne løpskalenderen' }).tap();
     await expect(welcome).toBeHidden();
     await expect(page.locator('#race-panel')).toHaveClass(/expanded/);
 });
@@ -21,7 +21,7 @@ test('deep link skips the welcome screen', async ({ page }) => {
 
 test('tapping a race opens the detail minimized: title + chart, description hidden', async ({ page }) => {
     await page.goto('/index.html');
-    await page.getByRole('button', { name: 'Velg løp fra listen' }).tap();
+    await page.getByRole('button', { name: 'Åpne løpskalenderen' }).tap();
     await page.locator('#search-input').fill('Lommedalen');
     await page.locator(`.race-item[data-race="${DESCRIBED_RACE.name}"]`).tap();
 
@@ -101,7 +101,7 @@ test('panel stays at full height while search narrows results', async ({ page })
     const panelSettled = page.locator('#race-panel').evaluate(panel =>
         new Promise(resolve => panel.addEventListener('transitionend', resolve, { once: true }))
     );
-    await page.getByRole('button', { name: 'Velg løp fra listen' }).tap();
+    await page.getByRole('button', { name: 'Åpne løpskalenderen' }).tap();
     await panelSettled;
 
     await expect.poll(() => page.locator('.race-item').count()).toBeGreaterThan(5);
@@ -121,7 +121,7 @@ test('selecting a race from search blurs the input to dismiss the keyboard', asy
     const panelSettled = page.locator('#race-panel').evaluate(panel =>
         new Promise(resolve => panel.addEventListener('transitionend', resolve, { once: true }))
     );
-    await page.getByRole('button', { name: 'Velg løp fra listen' }).tap();
+    await page.getByRole('button', { name: 'Åpne løpskalenderen' }).tap();
     await panelSettled;
 
     await page.locator('#search-input').fill('nsm');
@@ -164,7 +164,7 @@ test('GPX download button downloads a .gpx file', async ({ page }) => {
 test('"Ikke vis igjen" skips the welcome screen on the next visit', async ({ page }) => {
     await page.goto('/index.html');
     await page.locator('#welcome-dismiss').check();
-    await page.getByRole('button', { name: 'Velg løp fra listen' }).tap();
+    await page.getByRole('button', { name: 'Åpne løpskalenderen' }).tap();
 
     await page.reload();
     await expect.poll(() => page.locator('.race-item').count()).toBeGreaterThan(5);

@@ -35,10 +35,10 @@ async function openEditForm(page) {
 test('edit form pre-fills race name and shows edit hint', async ({ page }) => {
     await openEditForm(page);
 
-    await expect(page.locator('#submit-form-title')).toContainText('Foreslå endring');
+    await expect(page.locator('#submit-form-title')).toContainText('Endre løp');
     await expect(page.locator('#race-name-input')).toHaveValue(TEST_RACE.name);
     await expect(page.locator('#gpx-edit-hint')).toBeVisible();
-    await expect(page.locator('#submit-race-btn')).toContainText('Send inn endring');
+    await expect(page.locator('#submit-race-btn')).toContainText('Lagre endring');
 });
 
 test('edit without GPX submits successfully and shows PR link', async ({ page }) => {

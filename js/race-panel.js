@@ -115,14 +115,16 @@ async function selectRace(raceName) {
     // Push a history entry the first time the detail panel opens, so the browser
     // back button closes it; switching races while it's already open just replaces
     // the current entry instead of stacking up more back-presses than expected.
-    const targetQuery = routeQuery(race);
-    if (wasOpen || window.location.search === targetQuery) {
-        history.replaceState(null, '', targetQuery);
+    const target = racePath(race);
+    const alreadyCounted = window.location.pathname === target;
+    if (wasOpen || routeFromUrl() === race) {
+        history.replaceState(null, '', target);
     } else {
-        history.pushState(null, '', targetQuery);
+        history.pushState(null, '', target);
     }
-    if (window.goatcounter && window.goatcounter.count) {
-        window.goatcounter.count({ path: '/' + targetQuery });
+    document.title = raceTitle(race);
+    if (!alreadyCounted && window.goatcounter && window.goatcounter.count) {
+        window.goatcounter.count({ path: target });
     }
 
     const isLoaded = racePolylines[raceName] && racePolylines[raceName].length > 0;
@@ -175,7 +177,7 @@ function renderRouteDescription(race) {
     const linksMarkup = links ? `<div class="route-description-links">${links}</div>` : '';
 
     return `<section class="route-description">
-        <h4>Om ruten</h4>
+        <h4>Om løypa</h4>
         ${description}
         ${linksMarkup}
     </section>`;
@@ -210,7 +212,7 @@ function showRaceDetailOverlay(race, loading = false) {
             ${race.description ? `<p class="race-description">${escapeHtml(race.description)}</p>` : ''}
             <div class="race-popup-details">
                 <div class="race-details">
-                    <div class="race-details-date-row"><span><strong>Dato:</strong> ${formatRaceDate(race)}</span><div class="race-popup-icon-btns"><button class="race-edit-btn" onclick="openEditRaceForm('${race.name.replace(/'/g, "\\'")}')" title="Foreslå endring"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button></div></div>
+                    <div class="race-details-date-row"><span><strong>Dato:</strong> ${formatRaceDate(race)}</span><div class="race-popup-icon-btns"><button class="race-edit-btn" onclick="openEditRaceForm('${race.name.replace(/'/g, "\\'")}')" title="Endre løp" aria-label="Endre løp"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button></div></div>
                     <div><strong>Distanse:</strong> ${race.distance ? fmtKm(race.distance) + ' km' : 'N/A'}${race.laps ? `<br><span class="race-laps">${formatLaps(race.laps, race.lapKm)}</span>` : ''}</div>
                     <div><strong>Høydemeter:</strong> ${race.elevation ? race.elevation + ' m' : 'N/A'}</div>
                     ${race.gpxYear ? `<div><strong>Løypeår:</strong> ${race.gpxYear}${race.gpxYear < new Date(race.date).getFullYear() ? ' ⚠️' : ''}</div>` : ''}
@@ -218,10 +220,10 @@ function showRaceDetailOverlay(race, loading = false) {
                 </div>
                 <div class="race-actions">
                     ${race.url ? `<a href="${race.url}" target="_blank" rel="noopener noreferrer" class="race-link">
-                        Besøk nettside →
+                        Arrangørens nettside →
                     </a>` : ''}
                     <button class="race-share-btn" onclick="shareRace('${race.name.replace(/'/g, "\\'")}')">
-                        Del løype
+                        Del løp
                     </button>
                 </div>
             </div>
@@ -258,7 +260,8 @@ function closeRaceDetail() {
     overlay.style.right = '';
     resetRaceStyles();
     selectedRaceName = null;
-    history.replaceState(null, '', window.location.pathname);
+    history.replaceState(null, '', '/');
+    document.title = siteTitle;
     if (chartTouchMarker) { chartTouchMarker.remove(); chartTouchMarker = null; }
     document.getElementById('race-detail-overlay').classList.remove('minimized');
 
@@ -269,7 +272,7 @@ function closeRaceDetail() {
 
 function shareRace(raceName) {
     const race = raceRoutes.find(r => r.name === raceName);
-    const url = `${window.location.origin}/lop/${race.id}/`; // static page: has its own link preview
+    const url = window.location.origin + racePath(race);
     const isTouch = navigator.maxTouchPoints > 0;
     if (isTouch && navigator.share) {
         navigator.share({ title: raceName, url });
@@ -287,7 +290,7 @@ function shareRace(raceName) {
             }
             urlDisplay.textContent = url;
             setTimeout(() => {
-                btn.textContent = 'Del løype';
+                btn.textContent = 'Del løp';
                 urlDisplay.textContent = '';
             }, 3000);
         });

@@ -27,12 +27,20 @@ function getRouteType(race) {
     return race.routeType || 'race';
 }
 
-function routeQueryParam(race) {
-    return getRouteType(race) === 'exploring' ? 'exploring' : 'race';
+const siteTitle = 'Stikart – interaktivt kart over ultraløp og terrengløp i Norge';
+
+function raceTitle(race) {
+    return `${race.name}: løype, høydeprofil og GPX`;
 }
 
-function routeQuery(race) {
-    return '?' + routeQueryParam(race) + '=' + slugify(race.name);
+function racePath(race) {
+    return `/lop/${race.id}/`;
+}
+
+// /lop/<id>/ is the address of a race. ?race= and ?exploring= are older links that still work.
+function routeFromUrl() {
+    const id = window.location.pathname.match(/^\/lop\/([^/]+)/)?.[1];
+    return raceRoutes.find(race => race.id === id) || routeFromSearchParams(new URLSearchParams(window.location.search));
 }
 
 function routeFromSearchParams(params) {

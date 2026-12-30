@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Build one static page per race (lop/<id>/), the race index (lop/) and sitemap.xml,
-// so that search engines and link previews can see each race.
+// Build one page per race (lop/<id>/), the race index (lop/) and sitemap.xml. A race page
+// is index.html with its own title, description and link preview, and with the race card
+// filled in, so the address opens the map on that race and search engines can read it.
 //
 //   node build-race-pages.js            write pages, remove pages of deleted races
 //   node build-race-pages.js --images   also render missing map images (needs Playwright + network)
@@ -15,11 +16,11 @@ const vm = require('vm');
 const SITE = 'https://stikart.no';
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
 
-// Run the app's own scripts so distance, climb and chart are the same as on the map
+// Run the app's own scripts so distance and climb are the same as on the map
 const app = vm.runInNewContext(
-    ['js/config.js', 'js/races.js', 'js/utils.js', 'gpx-parser.js', 'js/elevation.js'].map(read).join('\n') +
-    ';({ raceRoutes, escapeHtml, formatDate, fmtKm, formatLaps, routeQuery, getRouteType, repeatLaps, toGeoJSON, buildElevationProfile, renderElevationChart })',
-    { window: {}, navigator: {}, raceChartMeta: {}, resolveCheckpoints: () => [] }
+    ['js/config.js', 'js/races.js', 'js/utils.js', 'gpx-parser.js'].map(read).join('\n') +
+    ';({ raceRoutes, escapeHtml, formatDate, fmtKm, formatLaps, raceTitle, racePath, getRouteType, toGeoJSON })',
+    { window: {}, navigator: {} }
 );
 const esc = app.escapeHtml;
 const date = iso => app.formatDate(iso).toLowerCase();
@@ -31,8 +32,6 @@ function raceData(race) {
     const routes = json.map(j => app.toGeoJSON(JSON.parse(j)).features[0]);
     const lapKm = routes.reduce((sum, r) => sum + r.properties.distance, 0);
     const climb = routes.reduce((sum, r) => sum + r.properties.elevationGain, 0);
-    const profile = [];
-    for (const r of routes) profile.push(...app.buildElevationProfile(r.geometry.coordinates, profile.at(-1)?.km).points);
     const laps = race.laps || 1;
     // The hash ties the image to the route: a new GPX makes the old image unused
     const hash = crypto.createHash('sha256').update(json.join('')).digest('hex').slice(0, 8);
@@ -42,19 +41,13 @@ function raceData(race) {
         lines: routes.map(r => r.geometry.coordinates.map(([lon, lat]) => [lat, lon])),
         km: race.manualDistance ?? lapKm * laps,
         climb: race.manualElevation ?? Math.round(climb * laps),
-        profile: app.repeatLaps(profile, laps, 'km'),
         official: app.getRouteType(race) === 'race',
-        url: `${SITE}/lop/${race.id}/`,
+        url: SITE + app.racePath(race),
     };
 }
 
-function layout({ title, description, url, image, head = '', body }) {
-    return `<!DOCTYPE html>
-<html lang="no">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${esc(title)}</title>
+function headTags({ title, description, url, image }) {
+    return `<title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}">
     <link rel="canonical" href="${url}">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -67,69 +60,77 @@ function layout({ title, description, url, image, head = '', body }) {
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="stylesheet" href="/lop.css">
-${head}</head>
-<body>
-    <header><a href="/"><img src="/favicon.svg" alt="" width="32" height="32">Stikart</a><a href="/lop/">Alle løp</a></header>
-    <main>
-${body}
-    </main>
-    <script data-goatcounter="https://stikart.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-</body>
-</html>
 `;
 }
 
-function racePage({ race, image, lapKm, km, climb, profile, official, url }) {
-    const hasImage = fs.existsSync(path.join(__dirname, image));
-    const mapUrl = '/' + app.routeQuery(race);
+// Replace exactly one match, so a change in index.html cannot silently break the race pages
+function fill(html, pattern, text) {
+    if (html.split(pattern).length !== 2) throw new Error(`index.html: expected one match for ${pattern}`);
+    return html.replace(pattern, () => text);
+}
+
+function racePage({ race, image, lapKm, km, climb, official, url }) {
+    if (!fs.existsSync(path.join(__dirname, image))) image = 'og-image.jpg';
     const when = race.endDate ? `${date(race.date)} – ${date(race.endDate)}` : date(race.date);
     const facts = `${app.fmtKm(km)} km${climb ? ` og ${climb} høydemeter` : ''}`;
+    const title = app.raceTitle(race);
     const event = {
         '@context': 'https://schema.org', '@type': 'SportsEvent', name: race.name, sport: 'Trail running',
-        startDate: race.date, endDate: race.endDate, url: race.url, image: `${SITE}/${hasImage ? image : 'og-image.jpg'}`,
+        startDate: race.date, endDate: race.endDate, url: race.url, image: `${SITE}/${image}`,
         description: race.description, location: { '@type': 'Place', name: `${race.name}, Norge`, address: { '@type': 'PostalAddress', addressCountry: 'NO' } },
     };
-    const links = (race.routeLinks || []).filter(l => /^https?:/.test(l.url))
-        .map(l => `<a href="${esc(l.url)}" rel="noopener">${esc(l.label)}</a>`).join(' ');
-    return layout({
-        title: `${race.name}: løype, høydeprofil og GPX`,
+    const head = headTags({
+        title, url, image,
         description: `${race.name}${official ? `, ${when}` : ''}. ${facts}. Se løypa på kart med høydeprofil, og last ned GPX.`,
-        url,
-        image: hasImage ? image : 'og-image.jpg',
         // "<" is escaped so that text from the submission form cannot close the script element
-        head: official ? `    <script type="application/ld+json">${JSON.stringify(event).replace(/</g, '\\u003c')}</script>\n` : '',
-        body: [
-            `<h1>${esc(race.name)}</h1>`,
-            `<p class="actions">${/^https?:/.test(race.url || '') ? `<a class="button" href="${esc(race.url)}" rel="noopener">Arrangørens nettside →</a>` : ''}<a class="button secondary" href="${mapUrl}">Åpne i kartet</a></p>`,
-            race.description && `<p>${esc(race.description)}</p>`,
-            '<dl>',
-            official && `<dt>Dato</dt><dd data-end="${race.endDate || race.date}">${when}</dd>`,
-            `<dt>Distanse</dt><dd>${app.fmtKm(km)} km${race.laps ? `<br><small>${app.formatLaps(race.laps, lapKm)}</small>` : ''}</dd>`,
-            climb ? `<dt>Høydemeter</dt><dd>${climb} m</dd>` : '',
-            race.gpxYear && `<dt>Løypeår</dt><dd>${race.gpxYear}</dd>`,
-            `<dt>GPX</dt><dd>${race.files.map((f, i) => `<a href="/${esc(encodeURI(f))}" download>Last ned${race.files.length > 1 ? ` del ${i + 1}` : ''}</a>`).join(' ')}</dd>`,
-            '</dl>',
-            hasImage && `<a href="${mapUrl}"><img class="map" src="/${image}" alt="Kart over løypa til ${esc(race.name)}" width="1200" height="630"></a>`,
-            profile.length > 1 && `<h2>Høydeprofil</h2>\n${app.renderElevationChart(profile, '#116A7B')}`,
-            (race.routeDescription || links) && `<h2>Om ruten</h2>\n<p>${esc(race.routeDescription || '')}</p>\n<p>${links}</p>`,
-            official && '<p class="note">Stikart er ikke arrangør. Dato og løype kan endre seg, så sjekk alltid arrangørens nettside.</p>',
-            // The page is static, so the browser decides whether the date has passed
-            official && `<script>{const d=document.querySelector('[data-end]');if(d.dataset.end<new Date().toISOString().slice(0,10))d.prepend('Ny dato ikke klar, sist ')}</script>`,
-        ].filter(Boolean).join('\n'),
-    });
+    }) + (official ? `    <script type="application/ld+json">${JSON.stringify(event).replace(/</g, '\\u003c')}</script>\n` : '');
+    // Shown until the app has loaded the route and draws the full card
+    const card = `<div class="race-popup">
+                <div class="race-popup-header"><h3>${esc(race.name)}</h3></div>
+                ${race.description ? `<p class="race-description">${esc(race.description)}</p>` : ''}
+                <div class="race-popup-details"><div class="race-details">
+                    ${official ? `<div><strong>Dato:</strong> ${when}</div>` : ''}
+                    <div><strong>Distanse:</strong> ${app.fmtKm(km)} km${race.laps ? `<br>${app.formatLaps(race.laps, lapKm)}` : ''}</div>
+                    ${climb ? `<div><strong>Høydemeter:</strong> ${climb} m</div>` : ''}
+                    <div><strong>GPX:</strong> ${race.files.map((f, i) => `<a class="race-download-link" href="/${esc(encodeURI(f))}" download>${race.files.length > 1 ? `GPX ${i + 1}` : 'Last ned GPX'}</a>`).join(' ')}</div>
+                </div>
+                ${/^https?:/.test(race.url || '') ? `<div class="race-actions"><a class="race-link" href="${esc(race.url)}" target="_blank" rel="noopener noreferrer">Arrangørens nettside →</a></div>` : ''}</div>
+            </div>`;
+    let html = read('index.html');
+    html = fill(html, /<title>[\s\S]*?(?=\n    <!-- Leaflet CSS -->)/, head);
+    html = fill(html, /(?<=<h1 class="sr-only">).*?(?=<\/h1>)/, esc(title));
+    html = fill(html, 'class="race-detail-overlay hidden"', 'class="race-detail-overlay minimized"');
+    return fill(html, '<div id="race-detail-content"></div>', `<div id="race-detail-content">${card}</div>`);
 }
 
 function indexPage(all) {
     const items = [...all].sort((a, b) => a.race.name.localeCompare(b.race.name, 'nb'))
         .map(d => `<li><a href="/lop/${d.race.id}/">${esc(d.race.name)}</a><span>${app.fmtKm(d.km)} km${d.climb ? `, ${d.climb} m` : ''}</span></li>`);
-    return layout({
+    return `<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    ${headTags({
         title: 'Ultraløp og terrengløp i Norge fra A til Å | Stikart',
         description: `Liste over ${all.length} ultraløp og terrengløp i Norge med distanse, høydemeter, løype på kart, høydeprofil og GPX.`,
         url: `${SITE}/lop/`,
         image: 'og-image.jpg',
-        body: `<h1>Ultraløp og terrengløp i Norge</h1>\n<p class="actions"><a class="button" href="/">Se alle på kartet</a></p>\n<ul class="races">\n${items.join('\n')}\n</ul>`,
-    });
+    })}    <link rel="stylesheet" href="/lop.css">
+</head>
+<body>
+    <header><a href="/"><img src="/favicon.svg" alt="" width="32" height="32">Stikart</a></header>
+    <main>
+        <h1>Alle løp fra A til Å</h1>
+        <p><a class="button" href="/">Åpne kartet</a></p>
+        <ul class="races">
+${items.join('\n')}
+        </ul>
+    </main>
+    <script data-goatcounter="https://stikart.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
+`;
 }
 
 async function renderImages(all) {

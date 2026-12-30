@@ -2,6 +2,7 @@
 <html lang="no">
 <head>
     <meta charset="UTF-8">
+    <base href="/"> <!-- the race pages in lop/ are copies of this file -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OBT Oslo-Bergen Trail: løype, høydeprofil og GPX</title>
     <meta name="description" content="OBT Oslo-Bergen Trail, 1. juli 2027 – 10. juli 2027. 500,0 km og 15000 høydemeter. Se løypa på kart med høydeprofil, og last ned GPX.">
@@ -16,40 +17,335 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="stylesheet" href="/lop.css">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsEvent","name":"OBT Oslo-Bergen Trail","sport":"Trail running","startDate":"2027-07-01","endDate":"2027-07-10","url":"https://oslobergentrail.com/","image":"https://stikart.no/lop/obt-oslo-bergen-trail/kart-48bb8ef1.jpg","description":"Oslo-Bergen Trail er et terrengultraløp fra Oslo til Bergen, arrangert første gang i 2021. Distansene spenner fra Gullbotn-Bergen 37K til Oslo-Bergen 500K for individuelle deltakere og lag.","location":{"@type":"Place","name":"OBT Oslo-Bergen Trail, Norge","address":{"@type":"PostalAddress","addressCountry":"NO"}}}</script>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header><a href="/"><img src="/favicon.svg" alt="" width="32" height="32">Stikart</a><a href="/lop/">Alle løp</a></header>
-    <main>
-<h1>OBT Oslo-Bergen Trail</h1>
-<p class="actions"><a class="button" href="https://oslobergentrail.com/" rel="noopener">Arrangørens nettside →</a><a class="button secondary" href="/?race=obt-oslo-bergen-trail">Åpne i kartet</a></p>
-<p>Oslo-Bergen Trail er et terrengultraløp fra Oslo til Bergen, arrangert første gang i 2021. Distansene spenner fra Gullbotn-Bergen 37K til Oslo-Bergen 500K for individuelle deltakere og lag.</p>
-<dl>
-<dt>Dato</dt><dd data-end="2027-07-10">1. juli 2027 – 10. juli 2027</dd>
-<dt>Distanse</dt><dd>500,0 km</dd>
-<dt>Høydemeter</dt><dd>15000 m</dd>
-<dt>GPX</dt><dd><a href="/race-calendar/OsloBergenTrail/M1_Oslo-Bergen.gpx" download>Last ned del 1</a> <a href="/race-calendar/OsloBergenTrail/M2_Vasstulan-Bergen.gpx" download>Last ned del 2</a> <a href="/race-calendar/OsloBergenTrail/M3_Voss-Bergen.gpx" download>Last ned del 3</a> <a href="/race-calendar/OsloBergenTrail/M4_Gullbotn-Bergen.gpx" download>Last ned del 4</a></dd>
-</dl>
-<a href="/?race=obt-oslo-bergen-trail"><img class="map" src="/lop/obt-oslo-bergen-trail/kart-48bb8ef1.jpg" alt="Kart over løypa til OBT Oslo-Bergen Trail" width="1200" height="630"></a>
-<h2>Høydeprofil</h2>
-<div class="elevation-chart-wrapper">
-        <svg viewBox="0 0 300 64" class="elevation-chart" xmlns="http://www.w3.org/2000/svg">
-            <path d="M 36.0,34.0 L 38.0,44.6 L 41.4,31.2 L 43.7,33.5 L 45.9,42.4 L 48.3,46.8 L 51.7,40.6 L 53.4,41.2 L 55.4,37.4 L 57.3,36.1 L 59.0,42.6 L 60.9,34.7 L 62.4,43.1 L 64.6,36.6 L 68.2,4.6 L 70.8,12.9 L 72.5,15.3 L 74.5,18.0 L 77.2,14.2 L 79.6,15.8 L 82.1,21.9 L 84.7,17.7 L 87.0,10.6 L 89.7,12.0 L 91.7,11.8 L 94.6,12.4 L 95.8,14.9 L 96.7,16.4 L 97.3,13.0 L 97.9,12.2 L 102.3,10.9 L 104.9,11.1 L 106.3,10.0 L 108.4,4.7 L 110.9,10.2 L 114.3,7.0 L 117.6,17.5 L 120.5,24.2 L 122.0,12.3 L 123.9,23.9 L 126.1,9.1 L 127.9,17.5 L 129.0,31.2 L 131.2,27.4 L 133.3,33.1 L 135.3,37.8 L 137.7,47.7 L 140.4,7.6 L 144.3,22.0 L 145.7,26.0 L 148.7,25.3 L 150.5,27.4 L 151.8,37.0 L 152.9,23.8 L 153.7,22.5 L 154.4,29.6 L 155.5,34.3 L 156.6,30.9 L 157.7,27.4 L 158.9,41.0 L 160.0,24.7 L 161.8,24.8 L 163.2,27.5 L 164.6,44.7 L 166.0,30.0 L 167.5,32.4 L 168.7,44.5 L 170.0,11.8 L 171.3,14.9 L 172.6,9.9 L 174.7,13.4 L 175.5,10.3 L 176.2,16.9 L 176.9,17.3 L 177.3,15.3 L 177.6,12.9 L 178.0,12.2 L 178.6,8.8 L 182.0,9.1 L 184.4,12.3 L 185.5,11.1 L 186.4,10.6 L 187.4,10.7 L 189.0,4.0 L 190.7,8.7 L 192.0,10.1 L 194.5,7.2 L 196.4,11.2 L 198.9,18.1 L 200.7,24.5 L 201.9,18.9 L 202.8,12.6 L 203.9,22.0 L 205.2,26.3 L 206.7,12.5 L 208.3,21.7 L 208.8,15.5 L 209.6,26.2 L 210.6,30.8 L 212.1,27.5 L 213.2,26.4 L 215.0,27.7 L 216.1,37.7 L 217.7,46.2 L 219.0,46.1 L 220.4,18.2 L 223.4,16.5 L 225.5,21.5 L 226.5,22.3 L 227.6,28.2 L 229.6,23.6 L 231.4,23.2 L 231.9,29.6 L 232.8,33.1 L 233.9,36.6 L 234.3,23.4 L 234.8,20.4 L 235.3,24.3 L 235.8,27.8 L 236.5,27.2 L 237.1,35.8 L 237.8,33.1 L 238.5,30.0 L 239.2,28.0 L 239.9,36.2 L 240.8,41.2 L 241.5,27.5 L 242.6,28.8 L 243.6,28.2 L 244.6,32.1 L 245.3,36.8 L 246.3,43.9 L 247.1,28.2 L 248.3,30.5 L 249.1,31.9 L 249.9,38.3 L 250.7,46.4 L 251.4,46.2 L 252.2,47.7 L 252.9,43.0 L 253.7,28.0 L 255.4,8.7 L 257.2,16.5 L 258.8,24.3 L 259.6,21.5 L 260.2,22.9 L 260.8,24.5 L 261.6,28.3 L 262.3,24.8 L 264.1,24.8 L 265.3,20.7 L 265.7,24.9 L 266.0,29.5 L 266.4,34.1 L 267.1,35.6 L 267.8,37.5 L 268.2,31.9 L 268.5,23.4 L 268.8,18.2 L 269.1,19.8 L 269.4,23.8 L 269.7,26.4 L 270.0,27.8 L 270.4,26.7 L 270.9,28.9 L 271.2,34.3 L 271.6,35.1 L 272.1,33.2 L 272.5,26.8 L 272.9,31.5 L 273.4,27.1 L 273.8,32.2 L 274.2,36.1 L 274.8,40.8 L 275.4,38.8 L 275.8,31.2 L 276.2,18.0 L 277.0,28.6 L 277.6,24.2 L 278.2,27.7 L 278.8,32.4 L 279.3,28.0 L 279.8,36.8 L 280.3,46.9 L 281.0,41.6 L 281.4,30.1 L 282.0,29.3 L 282.7,30.5 L 283.3,34.7 L 283.8,32.6 L 284.3,37.2 L 284.8,41.1 L 285.2,46.3 L 285.5,41.0 L 285.7,38.1 L 285.8,36.0 L 286.0,33.3 L 286.1,30.4 L 286.2,26.8 L 286.3,22.2 L 286.6,18.7 L 286.9,23.1 L 287.1,24.6 L 287.3,30.1 L 287.5,30.6 L 287.8,26.1 L 288.0,23.5 L 288.2,26.0 L 288.4,28.0 L 288.6,27.4 L 288.8,25.5 L 289.0,29.2 L 289.3,33.9 L 289.5,31.2 L 289.6,28.2 L 289.7,28.9 L 289.8,31.6 L 290.0,34.1 L 290.3,37.5 L 290.5,42.6 L 290.6,45.6 L 290.8,47.1 L 291.1,46.0 L 291.3,43.2 L 291.5,40.8 L 291.7,35.8 L 291.8,32.6 L 291.9,29.3 L 292.2,28.2 L 292.3,28.5 L 292.6,29.6 L 292.8,30.0 L 293.1,29.6 L 293.4,30.8 L 293.5,32.5 L 293.8,34.9 L 293.9,34.7 L 294.1,32.7 L 294.3,32.3 L 294.4,32.9 L 294.6,35.5 L 294.8,35.9 L 295.0,37.8 L 295.1,38.7 L 295.3,39.1 L 295.4,41.5 L 295.5,43.0 L 295.7,45.2 L 295.9,46.5 L 296.0,48.0 L 296.0,48.0 L 36,48.0 Z" fill="#116A7B" fill-opacity="0.2" stroke="#116A7B" stroke-width="1.5" stroke-linejoin="round"/>
-            
-            <line x1="36" y1="4" x2="36" y2="48" stroke="#ddd" stroke-width="0.5"/>
-            <line x1="36" y1="48" x2="296" y2="48" stroke="#ddd" stroke-width="0.5"/>
-            <text x="33" y="12" text-anchor="end" font-size="10" fill="#666">1404m</text>
-            <text x="33" y="48" text-anchor="end" font-size="10" fill="#666">50m</text>
-            <text x="36" y="62" text-anchor="start" font-size="10" fill="#666">0</text>
-            <text x="296" y="62" text-anchor="end" font-size="10" fill="#666">911km</text>
-            <line id="elev-cursor" x1="36" y1="4" x2="36" y2="48" stroke="#333" stroke-width="1" stroke-dasharray="2,1" opacity="0" pointer-events="none"/>
-            <circle id="elev-dot" cx="36" cy="26" r="3" fill="#111" stroke="white" stroke-width="1.5" opacity="0" pointer-events="none"/>
-        </svg>
+    <h1 class="sr-only">OBT Oslo-Bergen Trail: løype, høydeprofil og GPX</h1>
+    <div id="map"></div>
+    <div id="filter-bar">
+        <div class="filter-btn-row">
+            <button id="info-btn" onclick="showInfoOverlay()" title="Informasjon">ℹ️</button>
+            <div class="filter-icon-btn" id="month-filter-btn" title="Filtrer måned">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+                <select id="month-select" onchange="filterByMonth(this.value === '' ? null : parseInt(this.value))">
+                    <option value="">Alle måneder</option>
+                    <option value="0">Januar</option>
+                    <option value="1">Februar</option>
+                    <option value="2">Mars</option>
+                    <option value="3">April</option>
+                    <option value="4">Mai</option>
+                    <option value="5">Juni</option>
+                    <option value="6">Juli</option>
+                    <option value="7">August</option>
+                    <option value="8">September</option>
+                    <option value="9">Oktober</option>
+                    <option value="10">November</option>
+                    <option value="11">Desember</option>
+                </select>
+            </div>
+            <div class="filter-icon-btn" id="category-filter-btn" title="Filtrer distanse">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="1" y="7" width="22" height="10" rx="1"/>
+                    <line x1="5" y1="7" x2="5" y2="12"/>
+                    <line x1="9" y1="7" x2="9" y2="12"/>
+                    <line x1="13" y1="7" x2="13" y2="12"/>
+                    <line x1="17" y1="7" x2="17" y2="12"/>
+                    <line x1="21" y1="7" x2="21" y2="12"/>
+                </svg>
+                <select id="category-select" onchange="filterByCategory(this.value === '' ? null : this.value)">
+                    <option value="">Alle distanser</option>
+                    <option value="short-trail">Kortdistanse (&lt;42 km)</option>
+                    <option value="marathon-trail">Maraton (42–50 km)</option>
+                    <option value="50k">50 km</option>
+                    <option value="50-miles">80 km</option>
+                    <option value="100k">100 km</option>
+                    <option value="100-miles">100 miles (~160 km)</option>
+                    <option value="100-miles-plus">100+ miles (165+ km)</option>
+                </select>
+            </div>
+            <div class="filter-icon-btn" id="route-type-filter-btn" title="Filtrer rutetype">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 17l6-6 4 4 8-8"/>
+                    <path d="M14 7h7v7"/>
+                </svg>
+                <select id="route-type-select" onchange="filterByRouteType(this.value === '' ? null : this.value)">
+                    <option value="">Alle ruter</option>
+                    <option value="race">Offisielt løp</option>
+                    <option value="exploring">Utforske</option>
+                </select>
+            </div>
+        </div>
     </div>
-<p class="note">Stikart er ikke arrangør. Dato og løype kan endre seg, så sjekk alltid arrangørens nettside.</p>
-<script>{const d=document.querySelector('[data-end]');if(d.dataset.end<new Date().toISOString().slice(0,10))d.prepend('Ny dato ikke klar, sist ')}</script>
-    </main>
-    <script data-goatcounter="https://stikart.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+    <!-- Race List Panel -->
+    <div id="race-panel" class="race-panel">
+        <div class="race-panel-handle" id="panel-handle">
+            <span class="race-count" id="race-count">Løpskalender</span>
+            <span class="panel-arrow">&#9650;</span>
+        </div>
+        <div class="panel-search">
+            <div class="search-input-wrapper">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="search-input" placeholder="Søk løp..." autocomplete="off" spellcheck="false" oninput="filterBySearch(this.value)">
+                <button id="search-clear-btn" class="search-clear-btn" onclick="clearSearch()" style="display:none">&#x2715;</button>
+            </div>
+        </div>
+        <div class="race-panel-content" id="panel-content">
+            <div class="race-list" id="race-list"></div>
+        </div>
+    </div>
+
+    <!-- Race Detail Overlay (mobile) -->
+    <div id="race-detail-overlay" class="race-detail-overlay minimized">
+        <div class="race-detail-card">
+            <button class="close-detail" id="close-detail">&times;</button>
+            <button class="minimize-detail" id="minimize-detail" title="Minimer"><span class="minimize-detail-chevron">›</span></button>
+            <div id="race-detail-content"><div class="race-popup">
+                <div class="race-popup-header"><h3>OBT Oslo-Bergen Trail</h3></div>
+                <p class="race-description">Oslo-Bergen Trail er et terrengultraløp fra Oslo til Bergen, arrangert første gang i 2021. Distansene spenner fra Gullbotn-Bergen 37K til Oslo-Bergen 500K for individuelle deltakere og lag.</p>
+                <div class="race-popup-details"><div class="race-details">
+                    <div><strong>Dato:</strong> 1. juli 2027 – 10. juli 2027</div>
+                    <div><strong>Distanse:</strong> 500,0 km</div>
+                    <div><strong>Høydemeter:</strong> 15000 m</div>
+                    <div><strong>GPX:</strong> <a class="race-download-link" href="/race-calendar/OsloBergenTrail/M1_Oslo-Bergen.gpx" download>GPX 1</a> <a class="race-download-link" href="/race-calendar/OsloBergenTrail/M2_Vasstulan-Bergen.gpx" download>GPX 2</a> <a class="race-download-link" href="/race-calendar/OsloBergenTrail/M3_Voss-Bergen.gpx" download>GPX 3</a> <a class="race-download-link" href="/race-calendar/OsloBergenTrail/M4_Gullbotn-Bergen.gpx" download>GPX 4</a></div>
+                </div>
+                <div class="race-actions"><a class="race-link" href="https://oslobergentrail.com/" target="_blank" rel="noopener noreferrer">Arrangørens nettside →</a></div></div>
+            </div></div>
+        </div>
+    </div>
+
+    <!-- Pace Planner Overlay -->
+    <div id="pace-overlay" class="pace-overlay hidden">
+        <div class="pace-overlay-card">
+            <div class="pace-overlay-header">
+                <button class="pace-overlay-back" onclick="closePacePlanner()">&#8592; Tilbake</button>
+                <span class="pace-overlay-title" id="pace-overlay-title">Pacing-kalkulator</span>
+            </div>
+            <div class="pace-overlay-input-row">
+                <label class="pace-overlay-label">Antatt sluttid</label>
+                <input type="text" id="pace-overlay-input" class="pace-overlay-input"
+                    placeholder="0:00" maxlength="5"
+                    oninput="updatePacePlanner()">
+            </div>
+            <div class="pace-overlay-input-row">
+                <label class="pace-overlay-label">Starttid</label>
+                <input type="text" id="pace-overlay-start-input" class="pace-overlay-input"
+                    placeholder="0:00" maxlength="5"
+                    oninput="updatePacePlanner()">
+            </div>
+            <div id="pace-overlay-table" class="pace-overlay-table-wrap"></div>
+            <details class="pace-desc-details pace-desc-details-overlay">
+                <summary class="pace-desc-summary">Utregning av tid</summary>
+                <p class="pace-desc" id="pace-overlay-desc"></p>
+            </details>
+        </div>
+    </div>
+
+    <!-- Mobile welcome overlay -->
+    <div id="mobile-welcome" class="mobile-welcome hidden">
+        <div class="mobile-welcome-card">
+            <img src="favicon.svg" alt="Stikart" class="mobile-welcome-logo">
+            <h2>Stikart</h2>
+            <p>Ultraløp i Norge</p>
+            <img src="welcome-race.webp" alt="Et løp åpnet i Stikart, med løype på kartet, dato og høydeprofil" class="mobile-welcome-shot" width="412" height="420">
+            <p>Trykk på et løp for å se løype, høydeprofil og dato, og laste ned GPX.</p>
+            <div class="mobile-welcome-actions">
+                <button class="mobile-welcome-btn primary" onclick="welcomePickFromList()">Åpne løpskalenderen</button>
+                <button class="mobile-welcome-btn secondary" onclick="closeWelcome()">Se alle løp på kartet</button>
+            </div>
+            <label class="mobile-welcome-dismiss"><input type="checkbox" id="welcome-dismiss"> Ikke vis igjen</label>
+        </div>
+    </div>
+
+    <!-- Info Overlay -->
+    <div id="info-overlay" class="info-overlay hidden">
+        <div class="info-card">
+            <button class="close-info" onclick="closeInfoOverlay()">&times;</button>
+
+            <!-- Main info panel -->
+            <div id="info-main-panel" class="info-content">
+                <img src="favicon.svg" alt="Stikart logo" class="info-logo">
+                <h2>Om Stikart</h2>
+                <p>Stikart er et interaktivt kart for å utforske ultraløp i Norge. Her kan du se løyper, distanser, høydemeter og finne lenker til arrangørenes nettsider.</p>
+
+                <h3>Slik bruker du kartet</h3>
+                <ul>
+                    <li><strong>Trykk på en løype</strong> for å se informasjon om løpet</li>
+                    <li><strong>Last ned GPX</strong> på hvert løp gir deg løypa til klokka</li>
+                    <li><strong>Løpskalender</strong> nederst viser alle løp etter dato, og filtrene øverst velger måned og distanse</li>
+                    <li><strong>Avansert</strong> nederst på hvert løp har pacing-kalkulator og fargevalg</li>
+                    <li><strong>Kartlag-knappen</strong> oppe til høyre lar deg bytte mellom Norgeskart og OpenStreetMap, og gi løypene nye farger</li>
+                </ul>
+
+                <div class="submit-race-teaser">
+                    <h3>Mangler det et løp?</h3>
+                    <p>Legg det til selv! Last opp GPX-filen, så blir den sjekket automatisk og løpet er på kartet etter noen minutter.</p>
+                    <button class="info-link submit-race-teaser-btn" onclick="showSubmitRaceForm()">Legg til løp</button>
+                    <p><button class="info-link-inline" onclick="showMissingRacesPanel()">Løp som mangler GPX</button></p>
+                    <p>Er noe feil på et løp? Åpne løpet og trykk på blyanten for å rette det selv.</p>
+                </div>
+
+                <h3>Kartdata</h3>
+                <p>Kartet bruker <a href="https://www.kartverket.no/" target="_blank">Kartverket</a> (Norgeskart) og <a href="https://www.openstreetmap.org/" target="_blank">OpenStreetMap</a> som bakgrunnskart.</p>
+                <p>For at siden skal laste raskt, tegner kartet en forenklet versjon av løypene. <strong>Last ned GPX</strong> gir deg hele filen vi har fått fra arrangøren. Bruk den når du skal løpe, og sjekk alltid arrangørens nettside for siste versjon.</p>
+
+                <h3>Besøksstatistikk</h3>
+                <p id="visit-count" class="visit-count">Laster...</p>
+                <p>stikart.no lagrer trafikk for nettstedet. Statistikken viser hvor mye hvert enkelt område av nettstedet blir besøkt. Vi kan ikke spore din bruk av nettstedet tilbake til deg som enkeltperson.</p>
+                <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">Les mer om personvern hos GoatCounter →</a>
+
+                <h3>Bidra</h3>
+                <p>Stikart er et åpent prosjekt. Vil du bidra med kode eller melde fra om en feil på siden, gjør du det på GitHub.</p>
+                <p><a href="https://github.com/erisnar/stikart" target="_blank" rel="noopener noreferrer">Se prosjektet på GitHub →</a></p>
+                <p><a href="/lop/">Alle løp fra A til Å</a></p>
+            </div>
+
+            <!-- Missing races panel -->
+            <div id="info-missing-panel" class="info-content" style="display:none">
+                <button class="submit-race-back" onclick="closeMissingRacesPanel()">← Tilbake</button>
+                <h2>Løp som mangler GPX</h2>
+                <p>Har du GPX-filen til et av disse løpene? <button class="info-link-inline" onclick="closeMissingRacesPanel(); showSubmitRaceForm()">Legg til løpet selv</button></p>
+                <ul class="missing-races-list">
+                    <li>
+                        <span class="missing-race-date">09.05.2026</span>
+                        <a href="https://www.facebook.com/events/3164244563736117/" target="_blank" rel="noopener noreferrer" class="missing-race-name">Mistberget Ultra</a>
+                        <span class="missing-race-desc">~60 km, åtte runder opp og ned Mistberget</span>
+                    </li>
+                    <li>
+                        <span class="missing-race-date">20.06.2026</span>
+                        <a href="https://www.fyrtilfyr.com/" target="_blank" rel="noopener noreferrer" class="missing-race-name">Fyr til Fyr Herøy</a>
+                        <span class="missing-race-desc">Fra Golleneset til Runde fyr langs Atlanterhavskysten</span>
+                    </li>
+                    <li>
+                        <span class="missing-race-date">05.08.2027</span>
+                        <a href="https://breheimenultra.no/" target="_blank" rel="noopener noreferrer" class="missing-race-name">Breheimen Ultra</a>
+                        <span class="missing-race-desc">50 eller 80 km over to dager, Sognefjellshytta til Sota Sæter</span>
+                    </li>
+                    <li>
+                        <span class="missing-race-date">14.08.2027</span>
+                        <a href="https://www.geilotrailrun.com/" target="_blank" rel="noopener noreferrer" class="missing-race-name">Geilo Trail Run</a>
+                        <span class="missing-race-desc">42 km fra Vestlia, Geilo</span>
+                    </li>
+                    <li>
+                        <span class="missing-race-date">26.06.2027</span>
+                        <a href="https://www.ecotrailbergen.com/course/trail-91-km" target="_blank" rel="noopener noreferrer" class="missing-race-name">Ecotrail Bergen 91K</a>
+                        <span class="missing-race-desc">91 km fra Krokeide til Bergen. Arrangørens GPX mangler høydedata</span>
+                    </li>
+                    <li>
+                        <span class="missing-race-date">15.08.2026</span>
+                        <a href="https://www.visitnarvik.com/no/morsan-og-farsanlopet-2026" target="_blank" rel="noopener noreferrer" class="missing-race-name">Morsan og Farsanløpet</a>
+                        <span class="missing-race-desc">~47 km fra hemmelig startsted i Norddalen til Haugfjell stasjon</span>
+                    </li>
+                    <li>
+                        <span class="missing-race-date">05.09.2026</span>
+                        <a href="https://www.facebook.com/events/1796765847673751/" target="_blank" rel="noopener noreferrer" class="missing-race-name">Hvittingfoss Trail Challenge</a>
+                        <span class="missing-race-desc">Buskeruds råeste stiløp – GPX kun tilgjengelig etter påmelding</span>
+                    </li>
+                    <li>
+                        <span class="missing-race-date">03.10.2026</span>
+                        <span class="missing-race-name">Østmarka Fifty</span>
+                        <span class="missing-race-desc">~50 km gjennom Østmarka</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Submit race form panel -->
+            <div id="info-submit-panel" class="info-content" style="display:none">
+                <button class="submit-race-back" onclick="closeSubmitRaceForm()">← Tilbake</button>
+                <h2 id="submit-form-title">Legg til løp</h2>
+                <p id="submit-form-intro" class="submit-race-intro">Fyll inn info og last opp GPX-filen. Løpet kommer på kartet automatisk hvis filen er gyldig og distansen er minst 10 km.</p>
+
+                <form id="submit-race-form" onsubmit="handleRaceSubmit(event)">
+                    <input type="hidden" id="original-race-id" value="">
+                    <div class="form-group">
+                        <label class="form-label" for="race-name-input">Løpsnavn *</label>
+                        <input type="text" id="race-name-input" class="form-input" required
+                            placeholder="f.eks. Jotunheimen Trail Run">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">GPX-fil <span id="gpx-required-label">*</span></label>
+                        <label class="gpx-file-label" id="gpx-file-label">
+                            <input type="file" id="gpx-file-input" accept=".gpx"
+                                onchange="onGpxFileSelect(this)">
+                            <span class="gpx-file-icon">↑</span>
+                            <span id="gpx-file-text">Velg GPX-fil…</span>
+                        </label>
+                        <p id="gpx-edit-hint" class="form-hint" style="display:none">La feltet tomt for å beholde eksisterende løype.</p>
+                        <div id="gpx-stats" class="gpx-stats" style="display:none"></div>
+                    </div>
+
+                    <div id="manual-distance-group" class="form-group" style="display:none">
+                        <label class="form-label">Distanser *</label>
+                        <p class="form-hint">GPX-filen viser kun én runde. Legg til én eller flere distanser.</p>
+                        <div id="loop-distances-list"></div>
+                        <button type="button" class="add-distance-btn" onclick="addLoopDistance()">+ Legg til distanse</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="race-url-input">Nettside</label>
+                        <input type="url" id="race-url-input" class="form-input"
+                            placeholder="https://…">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="race-date-input">Løpsdato</label>
+                        <input type="date" id="race-date-input" class="form-input">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="race-description-input">Beskrivelse</label>
+                        <textarea id="race-description-input" class="form-input form-textarea"
+                            rows="3" placeholder="Kort beskrivelse av løpet…"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="race-submitter-input">Ditt navn</label>
+                        <input type="text" id="race-submitter-input" class="form-input"
+                            placeholder="Valgfritt, vises på GitHub">
+                    </div>
+
+                    <!-- honeypot: must stay empty -->
+                    <input type="text" id="race-hp" name="website" autocomplete="off"
+                        tabindex="-1" style="display:none" aria-hidden="true">
+
+                    <div id="submit-race-error" class="submit-race-error" style="display:none"></div>
+                    <div id="submit-race-success" class="submit-race-success" style="display:none"></div>
+
+                    <button type="submit" id="submit-race-btn" class="submit-race-btn">
+                        Legg til løp
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- GPX parser -->
+    <script src="gpx-parser.js"></script>
+
+    <script src="js/config.js"></script>
+    <script src="js/races.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/filters.js"></script>
+    <script src="js/elevation.js"></script>
+    <script src="js/cursor.js"></script>
+    <script src="js/pace-planner.js"></script>
+    <script src="js/race-panel.js"></script>
+    <script src="js/submission.js"></script>
+    <script src="js/main.js"></script>
+
+    <script data-goatcounter="https://stikart.goatcounter.com/count"
+            async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@ test('selecting a race from the list highlights it and dims the others', async (
 
     await expect(page.locator('#race-detail-overlay')).toBeVisible();
     await expect(page.locator('#race-detail-content h3')).toContainText(TEST_RACE.name);
-    await expect(page).toHaveURL(new RegExp(`race=${TEST_RACE.slug}`));
+    await expect(page).toHaveURL(new RegExp(`/lop/${TEST_RACE.slug}/$`));
     await expect(page.locator(`.race-item[data-race="${TEST_RACE.name}"]`)).toHaveClass(/selected/);
 
     // Selected polyline is emphasized, every other loaded race is dimmed
@@ -136,14 +136,14 @@ test('route type filter separates exploring routes from official races', async (
     await expect.poll(() => page.locator('.race-item').count()).toBeGreaterThan(5);
 });
 
-test('selecting an exploring route uses the exploring URL parameter', async ({ page }) => {
+test('selecting an exploring route opens its race page address', async ({ page }) => {
     await page.goto('/index.html');
     await expandPanel(page);
     await page.locator('#route-type-select').selectOption('exploring');
     await page.locator(`.race-item[data-race="${EXPLORING_ROUTE.name}"]`).click();
 
     await expect(page.locator('#race-detail-overlay')).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`exploring=${EXPLORING_ROUTE.slug}`));
+    await expect(page).toHaveURL(new RegExp(`/lop/${EXPLORING_ROUTE.slug}/$`));
 });
 
 test('GPX download button downloads a .gpx file', async ({ page }) => {

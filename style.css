@@ -990,6 +990,8 @@ body {
 }
 
 .submit-race-teaser-btn {
+    margin: 0 0 12px;
+    min-height: 44px;
     border: none;
     cursor: pointer;
     font-size: 0.95em;
