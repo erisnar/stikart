@@ -2,56 +2,53 @@
 
 Stikart is built by the Norwegian trail running community, for the Norwegian trail running community. Contributions of all kinds are welcome.
 
-## Adding a race
+## Add or correct a race
 
-### If you're comfortable with GitHub
+You can do this yourself on [stikart.no](https://stikart.no), without a GitHub account:
 
-1. Fork the repository
-2. Create a folder under `race-calendar/` for the race (e.g. `race-calendar/MyRace/`)
-3. Add the GPX file(s) to that folder
-4. Add an entry to the `raceRoutes` array in `app.js`:
+- **Add a race:** press ℹ️, then "Legg til løp". You need a GPX file, and the race must be at least 10 km.
+- **Correct a race:** open the race and press the pencil. Upload a new GPX file only if the route has changed.
 
-```javascript
-{
-    name: 'Race Name',
-    files: ['race-calendar/MyRace/route.gpx'],
-    color: '#e63946',
-    url: 'https://race-website.no/',
-    useCalculatedStats: true,
-    category: '50k',      // marathon-trail | 50k | 50-miles | 100k | 100-miles | 100-miles-plus
-    date: '2026-08-15'    // next race date (YYYY-MM-DD)
-}
-```
+The submission is checked automatically, and the race is on the map a few minutes later.
 
-5. Open a pull request
-
-### If you're not a developer
-
-[Open an issue](https://github.com/erisnar/stikart/issues/new) with:
-
-- Race name and website URL
-- Distance category
-- GPX file (attach to the issue or link to the organizer's download page)
-- Next race date
-
-## Updating race info
-
-Race dates change and routes get updated. If you spot outdated or incorrect information, [open an issue](https://github.com/erisnar/stikart/issues/new) or send a pull request directly.
+Do you know of a race but don't have the GPX file? [Open an issue](https://github.com/erisnar/stikart/issues/new) with the name, date and website.
 
 ## GPX files
 
 - Use track files (`<trk>`), not waypoint or route files
 - If the organizer publishes an official GPX, prefer that over Strava exports
-- Multi-stage races can use multiple GPX files (list them in order under `files`)
-- Include elevation data (`<ele>`) if available — it powers the elevation profile chart
+- Include elevation data (`<ele>`) if available: it powers the elevation profile and the pace planner
+- Aid stations saved as waypoints (`<wpt>`) become checkpoints in the pace planner
 
-## Categories
+## Add a race with a pull request
 
-| Category | Value |
-|---|---|
-| Marathon trail (< 50K) | `marathon-trail` |
-| 50K | `50k` |
-| 50 Miles (~80K) | `50-miles` |
-| 100K | `100k` |
-| 100 Miles (~160K) | `100-miles` |
-| 100 Miles+ | `100-miles-plus` |
+Use this for what the form can't do, such as races with several GPX files or races that last several days.
+
+1. Fork the repository
+2. Add the GPX file(s) in a new folder under `race-calendar/`
+3. Add an entry to the `raceRoutes` array in `js/races.js`:
+
+```javascript
+{
+    id: 'race-name',      // lowercase letters, numbers and hyphens; becomes stikart.no/lop/race-name/
+    name: 'Race Name',
+    files: ['race-calendar/RaceName/route.gpx'],   // upper/lower case must match the file name
+    gpxUpdated: '2027-01-15',
+    color: '#e63946',
+    url: 'https://race-website.no/',
+    useCalculatedStats: true,
+    category: '50k',
+    date: '2027-08-15'
+},
+```
+
+4. Run `npm run build` and commit the files it generates
+5. Open a pull request. The tests run automatically
+
+All fields and categories are described in [CLAUDE.md](CLAUDE.md), including lap races and races over several days.
+
+## Change the code
+
+See [README.md](README.md) for how to run the site and the tests. Run `npm run build` after changing `index.html`, since the race pages are built from it.
+
+To report a bug on the site, [open an issue](https://github.com/erisnar/stikart/issues/new). Tell us which browser you use and which race you had open.
